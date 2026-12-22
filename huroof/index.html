@@ -61,6 +61,7 @@ label{display:grid;gap:4px;font-weight:700}
 #stage svg{width:100%;height:auto;display:block;border-radius:20px;max-height:78vh}
 .team{border-radius:16px;padding:16px;display:grid;gap:6px}
 .team b{font:400 26px/1.2 Lalezar,sans-serif;overflow-wrap:anywhere}.team strong{font:400 52px/1 Lalezar,sans-serif}
+.team li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 8px}.team li button{min-height:40px;padding:4px 10px;font-size:15px;background:#0003;color:#fff}.off span{text-decoration:line-through;opacity:.7}
 .team ul{margin:0;padding:0;list-style:none;font-size:16px;overflow-wrap:anywhere}
 g.c{cursor:pointer}g.c text{font:400 50px Lalezar,sans-serif;text-anchor:middle}
 g.c:focus-visible .s{stroke:#0B4FC4;stroke-width:6}
@@ -389,8 +390,9 @@ const BANK=[]; { let l=''; for(const r of $('bank').textContent.trim().split('\n
 const LETTERS=[...new Set(BANK.map(x=>x.l))];
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let S={names:['الأخضر','العنابي'],score:[0,0],used:{},edits:{},extra:[],own:[],letters:[],cur:null,over:null,hist:[],secs:10,hp:{on:false,name:'',team:0},trap:[],bonus:null,ev:'',stars:[],priv:[],gone:[],privOn:true,mode:'classic',other:{}};
+let S={names:['الأخضر','العنابي'],score:[0,0],used:{},edits:{},extra:[],own:[],letters:[],cur:null,over:null,hist:[],secs:10,hp:{on:false,name:'',team:0},trap:[],bonus:null,ev:'',stars:[],kick:[],priv:[],gone:[],privOn:true,mode:'classic',other:{}};
 let role='',me={name:'',team:0},room=null,roomState='wait',sample=null,T0=Date.now(),tick=0,myBuzz=0,myQs=[];
+const PID=(()=>{try{let i=localStorage.getItem(KEY+'-id');if(!i){i=Math.random().toString(36).slice(2,10);localStorage.setItem(KEY+'-id',i)}return i}catch{return Math.random().toString(36).slice(2,10)}})();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const party=()=>S.mode==='party',ours=()=>S.mode==='ours',TITLE={classic:'خلايا الحروف',party:'خلايا الحروف: الحوسة',ours:'خلايا الحروف: أسئلتنا'},DEF={ours:['الأزرق','البني'],classic:['الأخضر','العنابي'],party:['البرتقالي','النيلي']};
 const PER=['names','score','own','letters','trap','cur','over','bonus','ev','hist','stars'];
@@ -425,11 +427,12 @@ function drawBoard(){
     h+=`<g class="c${won.includes(i)?' won':''}${S.bonus?S.bonus.cells.includes(i)?' pickme':' dim':''}" data-i="${i}" tabindex="0" role="button" aria-label="حرف ${l}${o===null?'':'، '+esc(S.names[o])}">${ours()?`<rect class="s" x="${x-38}" y="${y-33}" width="76" height="66" rx="16"`:party()?`<circle class="s" cx="${x}" cy="${y}" r="41"`:`<polygon class="s" points="${p}"`} fill="${o===null?'var(--cell)':o?'var(--b)':'var(--a)'}" stroke="#2B1803" stroke-width="4"/><text x="${x}" y="${y+16}" fill="${o===null?'#2B1803':'#fff'}">${l}</text></g>`});
   $('board').innerHTML=h;
 }
+const roster=t=>{const l=[];for(const p of room?room.peers():[]){const x=p.presence;if(x.role==='player'&&x.team===t&&!l.some(y=>y.id&&y.id===x.pid))l.push({n:String(x.name||'لاعب').slice(0,20),id:typeof x.pid==='string'?x.pid:'',out:S.kick.includes(x.pid)})}return l};
 function players(t){const seen=role==='host'&&S.hp.on&&S.hp.team===t?[S.hp.name+' (المقدم)']:[];for(const p of room?room.peers():[])if(p.presence.role==='player'&&p.presence.team===t)seen.push(String(p.presence.name||'لاعب').slice(0,20));return seen}
-const phones=()=>(room?room.peers():[]).some(p=>p.presence.role==='player');
+const phones=()=>(room?room.peers():[]).some(p=>p.presence.role==='player'&&!S.kick.includes(p.presence.pid));
 function drawTeams(){
-  [['tA',0,'يوصل بين اليمين واليسار'],['tB',1,'يوصل بين فوق وتحت']].forEach(([id,t,d])=>{const p=players(t);
-    $(id).innerHTML=`<b>${esc(S.names[t])}</b><strong>${S.score[t]}</strong><span>${d}</span>${p.length?'<ul>'+p.map(n=>`<li>${esc(n)}</li>`).join('')+'</ul>':''}`});
+  [['tA',0,'يوصل بين اليمين واليسار'],['tB',1,'يوصل بين فوق وتحت']].forEach(([id,t,d])=>{const p=roster(t),h=S.hp.on&&S.hp.team===t?`<li>${esc(S.hp.name)} (المقدم)</li>`:'';
+    $(id).innerHTML=`<b>${esc(S.names[t])}</b><strong>${S.score[t]}</strong><span>${d}</span>${p.length||h?'<ul>'+h+p.map(x=>`<li${x.out?' class="off"':''}><span>${esc(x.n)}</span>${x.id?`<button data-k="${esc(x.id)}" aria-label="${x.out?'رجّع':'أخرج'} ${esc(x.n)}">${x.out?'رجّعه':'إخراج'}</button>`:''}</li>`).join('')+'</ul>':''}`});
   $('qA').textContent=S.names[0];$('qB').textContent=S.names[1];
 }
 function drawT(){$('tVal').textContent=S.secs?S.secs+' ثانية':'بدون وقت';$('tMinus').disabled=!S.secs;$('tPlus').disabled=S.secs>=120}
@@ -561,14 +564,14 @@ $('fresh').onclick=async()=>{
 function push(){
   if(!room||!role)return;
   const c=S.cur;
-  const p=role==='host'?{role,mode:S.mode,t:T0,names:S.names,n:c?c.n:0,l:c?c.x.l:'',q:c?txt(c.x).slice(0,300):'',open:!!(c&&!c.win&&!c.shown),win:c?c.win:null,out:c?c.out:[],over:S.over?S.over.t:-1,left:c&&c.win&&!c.shown?left:null,paused,ev:S.ev,by:c?c.x.by||'':'',ans:c&&c.shown&&S.hp.on?val(c.x).a.slice(0,100):''}
-    :{role,name:me.name,team:me.team,buzz:myBuzz,qs:myQs};
+  const p=role==='host'?{role,mode:S.mode,kick:S.kick,t:T0,names:S.names,n:c?c.n:0,l:c?c.x.l:'',q:c?txt(c.x).slice(0,300):'',open:!!(c&&!c.win&&!c.shown),win:c?c.win:null,out:c?c.out:[],over:S.over?S.over.t:-1,left:c&&c.win&&!c.shown?left:null,paused,ev:S.ev,by:c?c.x.by||'':'',ans:c&&c.shown&&S.hp.on?val(c.x).a.slice(0,100):''}
+    :{role,name:me.name,team:me.team,buzz:myBuzz,qs:myQs,pid:PID};
   room.presence(p).catch(()=>{});
 }
 function onPeers(ch){
   if(role==='host'){const c=S.cur;
-    for(const p of [...ch.updated,...ch.joined])if(p.presence.role==='player'&&p.presence.qs)addOurs(p.presence.qs,p.presence.name||'لاعب');
-    if(c&&!c.win&&!c.shown)for(const p of [...ch.updated,...ch.joined]){const x=p.presence;if(x.role==='player'&&x.buzz===c.n&&(x.team===0||x.team===1)&&!c.out.includes(x.team)&&!(c.x.by&&c.x.by===x.name)){bell(String(x.name||'لاعب').slice(0,20),x.team,true);break}}
+    for(const p of [...ch.updated,...ch.joined])if(p.presence.role==='player'&&p.presence.qs&&!S.kick.includes(p.presence.pid))addOurs(p.presence.qs,p.presence.name||'لاعب');
+    if(c&&!c.win&&!c.shown)for(const p of [...ch.updated,...ch.joined]){const x=p.presence;if(x.role==='player'&&!S.kick.includes(x.pid)&&x.buzz===c.n&&(x.team===0||x.team===1)&&!c.out.includes(x.team)&&!(c.x.by&&c.x.by===x.name)){bell(String(x.name||'لاعب').slice(0,20),x.team,true);break}}
     drawTeams()}
   else if(role==='player')drawPlay();
 }
@@ -583,6 +586,7 @@ function drawPlay(){
   const out=Array.isArray(h?.out)&&h.out.includes(me.team);
   if(roomState==='none')say='ما قدرنا نربط جوالك. تأكد من النت، ثم افتح الباركود من جديد.';
   else if(!h)say='بانتظار المقدم';
+  else if(Array.isArray(h.kick)&&h.kick.includes(PID))say='أخرجك المقدم من اللعبة.';
   else if(h.over===0||h.over===1)say=`فاز فريق ${names[h.over]}`;
   else if(!h.n)say=h.ev?h.ev+'. بانتظار الحرف الجاي':'بانتظار اختيار الحرف';
   else if(h.ans)say='الإجابة';
@@ -601,6 +605,12 @@ $('buzz').addEventListener('pointerdown',()=>press());$('buzz').onclick=()=>pres
 function press(){const h=hostP();if($('buzz').disabled||!h||myBuzz===h.n)return;myBuzz=h.n;push();drawPlay()}
 $('joinForm').onsubmit=e=>{e.preventDefault();const n=$('pName').value.trim();if(!n)return;me.name=n;try{localStorage.setItem(KEY+'-me',n)}catch{}push();drawPlay()};
 
+const kickOn=e=>{const b=e.target.closest('[data-k]');if(!b)return;const i=b.dataset.k;S.kick=S.kick.includes(i)?S.kick.filter(x=>x!==i):[...S.kick,i].slice(-60);save();drawTeams();push()};
+$('tA').onclick=$('tB').onclick=kickOn;
+// يمنع انقفال شاشة صاحب اللعبة
+let wl=null,wb=false;async function awake(){const want=role==='host';if(!want){wl?.release?.().catch(()=>{});wl=null;return}
+  if(wl||wb||document.hidden||!navigator.wakeLock)return;wb=true;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch{}wb=false}
+document.addEventListener('visibilitychange',awake);addEventListener('click',()=>setTimeout(awake,0));
 /* ---------- البداية ---------- */
 function view(r){role=r;$('home').hidden=!!r;$('host').hidden=r!=='host';$('play').hidden=r!=='player'}
 function host(){S.names=[$('nA').value.trim()||DEF[S.mode][0],$('nB').value.trim()||DEF[S.mode][1]];view('host');if(S.letters.length!==25)newRound();else{save();draw();push()}}
