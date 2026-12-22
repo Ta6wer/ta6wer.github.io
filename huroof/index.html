@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>خلايا الحروف</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icon.png"><link rel="apple-touch-icon" href="../icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../lib/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFC93C,#2A1804);--ink:light-dark(#2B1803,#FFE9B8);--card:light-dark(#FFF6DF,#3D2509);--cell:#FFF3D0;--a:#0A7D57;--b:#B3123F;--line:light-dark(#2B180333,#FFE9B833)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[data-mode=party]{--bg:light-dark(#3AD1BC,#052E2A);--ink:light-dark(#06231F,#CFFBF2);--card:light-dark(#EFFFFB,#0B433D);--cell:#F4FFFC;--a:#C2410C;--b:#3B2FB5;--line:light-dark(#06231F33,#CFFBF233)}
+[data-mode=ours]{--bg:light-dark(#FF9DB2,#35101C);--ink:light-dark(#38091A,#FFDCE4);--card:light-dark(#FFF3F5,#4C1A2A);--cell:#FFF8F1;--a:#1D3FA6;--b:#7A3B12;--line:light-dark(#38091A33,#FFDCE433)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 Tajawal,Tahoma,sans-serif;overflow-x:clip}
+h1,h2{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.15;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:28px}p{margin:0}
+main{max-width:1180px;margin:auto;padding:20px 16px 40px}
+button{font:700 17px/1.3 Tajawal,Tahoma,sans-serif;min-height:46px;padding:8px 18px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);cursor:pointer}
+button.q{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+button.a,.ta{background:var(--a);color:#fff}button.b,.tb{background:var(--b);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid light-dark(#0B4FC4,#9CC4FF);outline-offset:2px}
+input,textarea{font:500 17px/1.4 Tajawal,Tahoma,sans-serif;width:100%;min-height:46px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+label{display:grid;gap:4px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+#home{display:grid;gap:22px;max-width:720px;margin:auto}
+#home .cells{display:flex;justify-content:center;gap:6px;padding-block:12px}
+.hex{display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);font-family:Lalezar,sans-serif}
+.modes button{background:var(--card);color:var(--ink);text-align:start;padding:14px 16px;font-weight:500;display:grid;gap:4px;align-content:start}.modes b{font:400 26px/1.2 Lalezar,sans-serif}.modes [aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--ink)}
+[data-mode=party] .hex{clip-path:circle(50%)}[data-mode=ours] .hex{clip-path:inset(0 round 20%)}:is([data-mode=party],[data-mode=ours]) .head .hex{height:84px}:is([data-mode=party],[data-mode=ours]) #evBody .hex{height:150px}:is([data-mode=party],[data-mode=ours]) :is(#buzz,#home .hex){aspect-ratio:1}
+#home .hex{width:19%;aspect-ratio:.87;background:var(--cell);color:#2B1803;font-size:clamp(34px,9vw,66px);padding-top:.1em}
+#home .hex:nth-child(even){transform:translateY(24%)}
+#home .hex.ta{background:var(--a);color:#fff}#home .hex.tb{background:var(--b);color:#fff}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+</style>
+<section id="home">
+  <div class="cells" aria-hidden="true"><div class="hex">ح</div><div class="hex ta">ر</div><div class="hex">و</div><div class="hex tb">ف</div><div class="hex">ك</div></div>
+  <div><h1>خلايا الحروف</h1><p>كل جواب يبدأ بحرف الخلية. أول فريق يوصل بين جهتيه يفوز.</p></div>
+  <div class="two modes" role="group" aria-label="اختيار اللعبة"><button id="mC"><b>الكلاسيكية</b>أسئلة عامة، واللي يكمل خطه يفوز.</button><button id="mP"><b>الحوسة</b>لغمين وخلية ذهبية وخلية سرقة، ومحد يدري وينها.</button></div>
+  <div class="two"><label for="nA">اسم الفريق الأول<input id="nA" maxlength="18" value="الأخضر"></label><label for="nB">اسم الفريق الثاني<input id="nB" maxlength="18" value="العنابي"></label></div>
+  <div class="row"><button id="goHost" disabled>ابدأ كمقدم</button><button id="goA" disabled class="a">ادخل لاعب مع الأخضر</button><button id="goB" disabled class="b">ادخل لاعب مع العنابي</button></div>
+  <p class="note">اللاعبون يدخلون بباركود المقدم.</p><p><a href="../" style="color:inherit;font-weight:700;display:inline-block;padding-block:10px">كل الألعاب</a></p>
+</section>
+
+<style>
+#host{display:grid;gap:18px}
+#host .top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+#stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) minmax(0,1fr);gap:16px;align-items:start}
+#stage svg{width:100%;height:auto;display:block;border-radius:20px;max-height:78vh}
+.team{border-radius:16px;padding:16px;display:grid;gap:6px}
+.team b{font:400 26px/1.2 Lalezar,sans-serif;overflow-wrap:anywhere}.team strong{font:400 52px/1 Lalezar,sans-serif}
+.team ul{margin:0;padding:0;list-style:none;font-size:16px;overflow-wrap:anywhere}
+g.c{cursor:pointer}g.c text{font:400 50px Lalezar,sans-serif;text-anchor:middle}
+g.c:focus-visible .s{stroke:#0B4FC4;stroke-width:6}
+g.pickme .s{stroke:#FFC93C;stroke-width:9}g.dim{opacity:.45}
+#evBody{display:grid;gap:16px;text-align:center;justify-items:center}#evBody .hex{width:150px;height:173px;font-size:74px;padding-top:.1em;color:#2B1803}
+.list{margin:0;padding:0;list-style:none;display:grid;gap:8px}.list li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;border-bottom:2px solid var(--line);padding-bottom:8px;overflow-wrap:anywhere}
+dialog form{display:grid;gap:12px}summary{font-weight:700;cursor:pointer;min-height:44px;padding-block:10px}#wq{width:100%;text-align:start}
+g.won .s{stroke:#fff;stroke-width:7}
+.step{display:flex;align-items:center;gap:6px;font-weight:700}.step button{padding:0;width:46px;font-size:24px}.step output{min-width:5.2em;text-align:center}
+#say{font-weight:700;min-height:1.6em}
+@media(max-width:820px){#stage{grid-template-columns:1fr 1fr}#stage svg{grid-column:1/-1;grid-row:1}}
+</style>
+<section id="host" hidden>
+  <div class="top"><h1 id="hT">خلايا الحروف</h1><div class="row"><button id="goHome" class="q">تغيير اللعبة</button><button id="showQR">باركود الفرق</button><button id="undo" class="q">تراجع</button><button id="newRound" class="q">جولة جديدة</button></div></div>
+  <p id="say" role="status"></p>
+  <div id="stage"><div class="team ta" id="tA"></div><svg id="board" viewBox="0 0 596 520" role="group" aria-label="لوحة الحروف"></svg><div class="team tb" id="tB"></div></div>
+  <div class="row"><button id="meBtn" class="q">ألعب معهم</button><button id="ourBtn" class="q">أسئلتنا</button><button id="starBtn" class="q">نجم الجلسة</button><button id="fresh" class="q" hidden>حدّث الأسئلة</button></div>
+  <div class="step" role="group" aria-label="وقت الجواب"><span>وقت الجواب</span><button id="tMinus" class="q" aria-label="أنقص 5 ثوانٍ">−</button><output id="tVal"></output><button id="tPlus" class="q" aria-label="زد 5 ثوانٍ">+</button></div>
+</section>
+
+<style>
+#play{display:grid;gap:18px;max-width:460px;margin:auto;text-align:center;justify-items:center}
+#play form{display:grid;gap:12px;width:100%;text-align:start}
+#buzz{width:min(78vw,330px);aspect-ratio:.87;min-height:0;border-radius:0;font:400 58px/1 Lalezar,sans-serif;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#buzz:disabled{opacity:.38}#buzz:active{transform:scale(.96)}
+#pClock{font:400 72px/1 Lalezar,sans-serif;min-height:72px}#pAns{font:400 36px/1.25 Lalezar,sans-serif;overflow-wrap:anywhere}
+#pq{font-weight:700;font-size:20px;min-height:3.2em}
+</style>
+<section id="play" hidden>
+  <h1 id="pTeam"></h1>
+  <form id="joinForm"><label for="pName">اسمك<input id="pName" maxlength="20" required autocomplete="off"></label><button>ادخل</button></form>
+  <p id="pSay" role="status"></p>
+  <p id="pq" hidden></p>
+  <p id="pAns" hidden></p>
+  <p id="pClock" hidden></p>
+  <button id="buzz" class="hex" hidden disabled>اضغط</button>
+  <details id="wq" hidden><summary>اكتب سؤال خاص فيكم</summary><form id="wForm">
+    <label for="wQ">السؤال<input id="wQ" maxlength="100" required autocomplete="off" placeholder="مين فينا ينام أول واحد؟"></label>
+    <label for="wA">الإجابة<input id="wA" maxlength="30" required autocomplete="off"></label>
+    <p id="wSay" class="note" role="status">ينحط السؤال في خلية أول حرف من الإجابة. وما تقدر تجاوب على سؤالك.</p><button>أرسل للمقدم</button></form></details>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:22px}
+dialog::backdrop{background:#1a0e02b8}
+#qBody,#qrBody{display:grid;gap:16px}
+.head{display:flex;gap:14px;align-items:center}.head .hex{width:84px;height:97px;flex:none;background:var(--bg);font-size:52px;padding-top:.1em}
+.head span{flex:1}
+.qt{font-size:clamp(22px,3.6vw,32px);font-weight:800;line-height:1.45}
+.ans{font:400 clamp(32px,6vw,52px)/1.25 Lalezar,sans-serif;overflow-wrap:anywhere}
+.win{border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;font:400 32px/1.2 Lalezar,sans-serif;overflow-wrap:anywhere}
+.qr{display:grid;gap:10px;border-radius:16px;padding:16px;text-align:center}
+.qr svg{width:100%;max-width:260px;margin:auto;background:#fff;border-radius:10px;display:block}
+.qr b{font:400 26px/1.2 Lalezar,sans-serif}
+</style>
+<dialog id="qDlg"><div id="qBody"></div></dialog>
+<dialog id="qrDlg"><div id="qrBody">
+  <h2>كل لاعب يصوّر باركود فريقه</h2>
+  <div class="two"><div class="qr ta"><b id="qA"></b><i data-qr="green"></i></div><div class="qr tb"><b id="qB"></b><i data-qr="crimson"></i></div></div>
+  <p class="note">يدخلون من المتصفح على طول، بدون تحميل ولا حساب. ومن غير جوالات، استخدموا الجرس اللي على شاشة السؤال.</p>
+  <div><button id="qrClose">إغلاق</button></div>
+</div></dialog>
+
+<dialog id="evDlg"><div id="evBody"><div class="hex" id="evHex" aria-hidden="true"></div><h2 id="evT"></h2><p id="evP"></p><div class="row"><button id="evNew">جولة جديدة</button><button id="evOk">كمّل</button></div></div></dialog>
+<dialog id="starDlg"><div style="display:grid;gap:16px"><h2 id="starT"></h2><ol class="list" id="starL"></ol><p class="note">تنحسب الإجابة الصحيحة للي ضغط الجرس باسمه.</p><div class="row"><button id="starX">إغلاق</button><button id="starZ" class="q">ابدأ جلسة جديدة</button></div></div></dialog>
+<dialog id="ourDlg"><div style="display:grid;gap:16px"><h2>أسئلتنا</h2><p id="ourP"></p><div class="row"><button id="ourX" class="q">إغلاق</button></div>
+  <form id="oForm"><label for="oBy">كاتب السؤال<input id="oBy" maxlength="20" required autocomplete="off"></label><label for="oQ">السؤال<input id="oQ" maxlength="100" required autocomplete="off"></label><label for="oA">الإجابة<input id="oA" maxlength="30" required autocomplete="off"></label><p id="oSay" class="note" role="status"></p><div><button>أضف السؤال</button></div></form>
+  <details id="ourDet"><summary>راجع الأسئلة والإجابات (تنكشف قدامك)</summary><ul class="list" id="ourL"></ul></details></div></dialog>
+<dialog id="meDlg"><form id="meForm" style="display:grid;gap:16px">
+  <h2>المقدم يلعب معهم</h2>
+  <p>يصير لك جرس باسمك، وإذا أظهرت الإجابة تطلع على كل الجوالات بنفس اللحظة.</p>
+  <label for="meName">اسمك<input id="meName" maxlength="20" autocomplete="off"></label>
+  <div class="two"><button type="button" class="a" id="meA"></button><button type="button" class="b" id="meB"></button></div>
+  <div class="row"><button type="button" class="q" id="meOff">أقدّم بس</button><button type="button" class="q" id="meX">إغلاق</button></div>
+</form></dialog>
+
+<script id="bank" type="text/plain">
+#ا
+ث|ما الدولة العربية التي عاصمتها عمّان؟|الأردن
+س|ما أطول آية في القرآن الكريم؟|آية الدَّين
+ع|ما الغاز الذي يحتاجه الإنسان في تنفسه ليعيش؟|أكسجين
+ب|ما الحيوان الملقب بملك الغابة؟|أسد
+ك|من المنتخب الفائز بكأس العالم 2010؟|إسبانيا
+ث|ما أكبر قارات العالم مساحة؟|آسيا
+س|من النبي الملقب بخليل الله؟|إبراهيم عليه السلام
+ك|ما النادي الإنجليزي الملقب بالمدفعجية؟|أرسنال
+#ب
+ث|ما عاصمة فرنسا؟|باريس
+س|من أول مؤذن في الإسلام؟|بلال بن رباح
+ع|ما العضو الذي يفرز الأنسولين؟|بنكرياس
+ب|فاكهة كبيرة خضراء من الخارج وحمراء من الداخل؟|بطيخ
+ك|من المنتخب الفائز بكأس العالم 2002؟|البرازيل
+س|ما الغزوة التي وقعت في 17 رمضان من السنة الثانية للهجرة؟|بدر
+ث|ما عاصمة لبنان؟|بيروت
+ك|ما أشهر نادٍ في مدينة ميونخ الألمانية؟|بايرن ميونخ
+#ت
+ث|ما الدولة التي عاصمتها أنقرة؟|تركيا
+س|ما السورة التي لا تبدأ بالبسملة؟|التوبة
+ع|ما الجهاز الذي نرصد به النجوم والكواكب البعيدة؟|تلسكوب
+ب|ما ثمر النخيل؟|تمر
+ث|ما الدولة العربية التي تحمل عاصمتها اسمها وتُلقب بالخضراء؟|تونس
+ك|ما المخالفة التي يرفع لها الحكم المساعد رايته حين يتقدم المهاجم على المدافعين لحظة التمرير؟|تسلل
+س|ما الصلاة التي تُصلى جماعة بعد العشاء في ليالي رمضان؟|التراويح
+#ث
+ب|ما الحيوان الذي يُضرب به المثل في المكر؟|ثعلب
+ع|ما الغاز الذي تمتصه النباتات في البناء الضوئي؟|ثاني أكسيد الكربون
+س|من قوم نبي الله صالح عليه السلام؟|ثمود
+ب|كم عدد أضلاع المثلث؟|ثلاثة
+ع|ما الذي يتساقط شتاءً على هيئة بلورات بيضاء؟|ثلج
+س|من الصحابي الملقب بخطيب الأنصار؟|ثابت بن قيس
+ك|كم نقطة ينالها الفريق الفائز في مباراة بالدوري؟|ثلاث نقاط
+#ج
+ث|ما أكبر دولة عربية مساحة؟|الجزائر
+س|من الملَك الموكل بالوحي؟|جبريل عليه السلام
+ع|ما القوة التي تشد الأجسام نحو الأرض؟|الجاذبية
+ب|ما الحيوان الملقب بسفينة الصحراء؟|جمل
+ث|ما المدينة السعودية الملقبة بعروس البحر الأحمر؟|جدة
+ك|ما الدولة التي استضافت كأس العالم 2010؟|جنوب أفريقيا
+س|ما اليوم الذي تُصلى ظهره ركعتان بعد خطبتين؟|الجمعة
+#ح
+س|من عم النبي ﷺ الملقب بأسد الله؟|حمزة بن عبد المطلب
+ع|ما المعدن الذي يدخل في صناعة الصلب ويجذبه المغناطيس؟|الحديد
+ب|ما السائل الأبيض الذي نأخذه من البقرة؟|حليب
+ث|من الشاعر الملقب بشاعر النيل؟|حافظ إبراهيم
+س|ما الركن الخامس من أركان الإسلام؟|الحج
+ك|من اللاعب الذي يحق له لمس الكرة بيده داخل منطقة جزائه؟|حارس المرمى
+ع|ما أضخم حيوان على وجه الأرض؟|الحوت الأزرق
+#خ
+س|من أولى زوجات النبي ﷺ؟|خديجة بنت خويلد
+س|من الصحابي الملقب بسيف الله المسلول؟|خالد بن الوليد
+ع|ما الوحدة الأساسية في بناء الكائن الحي؟|خلية
+ث|ما عاصمة السودان؟|الخرطوم
+ب|ماذا نخرج من الفرن ويُصنع من الدقيق والماء؟|خبز
+ث|من العالم المسلم الذي يُنسب إليه تأسيس علم الجبر؟|الخوارزمي
+ك|ما النادي السعودي الذي مقره مدينة سيهات؟|الخليج
+#د
+ث|ما عاصمة سوريا؟|دمشق
+س|من النبي الذي آتاه الله الزبور؟|داوود عليه السلام
+ع|ما العضو الموجود داخل الجمجمة ويتحكم في الجسم؟|دماغ
+ب|ما الطائر الذي يصيح عند الفجر؟|ديك
+ث|في أي مدينة يقع برج خليفة؟|دبي
+ك|من المنتخب الفائز ببطولة أمم أوروبا 1992؟|الدنمارك
+ع|ما الحيوان البحري الثديي المعروف بذكائه وقفزه فوق الماء؟|دلفين
+#ذ
+ب|ما المعدن الأصفر الثمين؟|ذهب
+س|ما لقب نبي الله يونس عليه السلام في سورة الأنبياء؟|ذو النون
+س|ما الشهر الهجري الذي يؤدى فيه الحج؟|ذو الحجة
+ع|ما أصغر جزء من العنصر يحتفظ بخصائصه الكيميائية؟|ذرة
+س|ما لقب عثمان بن عفان رضي الله عنه لزواجه من ابنتي النبي ﷺ؟|ذو النورين
+ب|ما الحيوان الذي اتهمه إخوة يوسف بأكله؟|ذئب
+ك|ما لون الكرة التي تمنحها مجلة فرانس فوتبول لأفضل لاعب؟|ذهبي
+#ر
+ث|ما عاصمة المملكة العربية السعودية؟|الرياض
+س|ما شهر الصيام؟|رمضان
+ع|ما العضو المسؤول عن تبادل الغازات عند التنفس؟|رئة
+ب|ما الفاكهة المليئة بحبوب حمراء صغيرة؟|رمان
+ك|ما النادي الذي يلعب على ملعب سانتياغو برنابيو؟|ريال مدريد
+ث|ما أكبر دولة في العالم مساحة؟|روسيا
+س|ما السورة التي تتكرر فيها آية ﴿فبأي آلاء ربكما تكذبان﴾؟|الرحمن
+#ز
+س|ما الركن الثالث من أركان الإسلام؟|الزكاة
+س|من الصحابي الذي كلّفه أبو بكر بجمع القرآن؟|زيد بن ثابت
+ع|ما أشد كواكب المجموعة الشمسية حرارة؟|الزهرة
+ب|ما أطول الحيوانات رقبة؟|زرافة
+ع|ما الكوكب المشهور بحلقاته الواضحة؟|زحل
+س|ما البئر المباركة في المسجد الحرام؟|زمزم
+ك|من سجل هدفين لفرنسا في نهائي كأس العالم 1998؟|زين الدين زيدان
+#س
+س|من الصحابي الذي أشار بحفر الخندق؟|سلمان الفارسي
+ث|ما الدولة الأوروبية المشهورة بالساعات ومن مدنها جنيف؟|سويسرا
+ب|ما الحيوان البطيء الذي يحمل بيته على ظهره وله درع صلب؟|سلحفاة
+ع|ما المرض الذي يرتفع فيه الجلوكوز في الدم؟|السكري
+س|من النبي الذي سُخرت له الريح والجن؟|سليمان عليه السلام
+ك|من صاحب هدف السعودية الشهير في مرمى بلجيكا بكأس العالم 1994؟|سعيد العويران
+ث|ما عاصمة كوريا الجنوبية؟|سيول
+#ش
+ع|ما النجم الذي تدور حوله الأرض؟|الشمس
+س|ما الركن الأول من أركان الإسلام؟|الشهادتان
+ث|ما المدينة الصينية المشهورة ببرج لؤلؤة الشرق؟|شنغهاي
+ب|ما أبرد فصول السنة؟|الشتاء
+س|من النبي الذي أُرسل إلى أهل مدين؟|شعيب عليه السلام
+ث|ما اسم عائلة الشاعر أحمد الملقب بأمير الشعراء؟|شوقي
+ك|ما نادي مدينة الرياض الملقب بالليث؟|الشباب
+#ص
+س|ما الركن الثاني من أركان الإسلام؟|الصلاة
+ث|في أي دولة يقع السور العظيم؟|الصين
+ث|ما عاصمة اليمن؟|صنعاء
+ب|ماذا نستخدم مع الماء لغسل اليدين؟|صابون
+س|ما لقب أبي بكر رضي الله عنه؟|الصدّيق
+ع|عند أي درجة مئوية يتجمد الماء النقي؟|صفر
+ك|ما الأداة التي ينفخ فيها الحكم لإيقاف اللعب؟|صافرة
+س|من القائد الذي استعاد القدس من الصليبيين عام 1187م؟|صلاح الدين الأيوبي
+#ض
+ب|ما الحيوان البرمائي الذي ينقّ؟|ضفدع
+ع|ما الكمية الفيزيائية التي تُقاس بوحدة الباسكال؟|الضغط
+س|ما صلاة النافلة التي تُصلى بعد ارتفاع الشمس وقبل الظهر؟|الضحى
+ع|ما الذي ينطلق في الفراغ بسرعة تقارب 300 ألف كيلومتر في الثانية؟|الضوء
+ث|تُلقب اللغة العربية بلغة أي حرف؟|الضاد
+ك|ما الركلة التي تُسدد من مسافة 11 مترًا؟|ضربة جزاء
+ب|ما الحيوان المفترس الذي يشبه صوته الضحك؟|ضبع
+#ط
+ب|ما الطائر الذي يفرد ذيلًا ملونًا كالمروحة؟|طاووس
+س|ماذا نسمي الدوران حول الكعبة سبعة أشواط؟|الطواف
+ث|ما عاصمة اليابان؟|طوكيو
+ث|ما عاصمة ليبيا؟|طرابلس
+س|من القائد المسلم الذي قاد فتح الأندلس عام 711م؟|طارق بن زياد
+ع|ما العضو الذي ينقّي الدم من الخلايا الحمراء الهرمة ويقع أعلى يسار البطن؟|طحال
+ك|ما عقوبة اللاعب عند حصوله على البطاقة الحمراء؟|الطرد
+ب|ما وسيلة السفر التي يقودها الطيار؟|طائرة
+#ظ
+ب|ما الذي يتبعك في الشمس ولا تستطيع الإمساك به؟|ظل
+س|ما الصلاة التي يدخل وقتها عند زوال الشمس؟|الظهر
+ب|ما الحيوان البري الرشيق الذي يشبه الغزال؟|ظبي
+ع|ما الجزء الصلب في طرف الإصبع والمكوّن من الكيراتين؟|ظفر
+ث|في أي مدينة سعودية يقع المقر الرئيسي لأرامكو؟|الظهران
+ث|ما المحافظة العُمانية التي مركزها صلالة؟|ظفار
+ك|ما مركز المدافع الذي يلعب على طرف الملعب؟|ظهير
+ث|ما اللقب الملكي للسلطان المملوكي بيبرس؟|الظاهر
+#ع
+ث|ما عاصمة الأردن؟|عمّان
+س|من ثاني الخلفاء الراشدين؟|عمر بن الخطاب
+س|من الخليفة الذي جمع المسلمين على مصحف واحد؟|عثمان بن عفان
+ب|ماذا ينتج النحل؟|عسل
+ع|ما عضو الإبصار؟|عين
+ع|ما أقرب الكواكب إلى الشمس؟|عطارد
+ث|ما الدولة التي عاصمتها بغداد؟|العراق
+ك|ما اللقب الشهير لنادي النصر السعودي؟|العالمي
+#غ
+س|أين نزل الوحي على النبي ﷺ أول مرة؟|غار حراء
+ب|ما الطائر الأسود الذي علّم ابن آدم الدفن؟|غراب
+ع|ما طبقة الغازات المحيطة بالأرض؟|الغلاف الجوي
+ث|ما الدولة الأفريقية التي عاصمتها أكرا؟|غانا
+ب|ما المركبة التي تبحر تحت سطح الماء؟|غواصة
+ث|في أي مدينة أندلسية يقع قصر الحمراء؟|غرناطة
+ك|من المهاجم الألماني الذي سجل 10 أهداف في كأس العالم 1970؟|غيرد مولر
+س|ما السورة التي تُسمى أيضًا سورة المؤمن؟|غافر
+#ف
+س|ما أول سورة في ترتيب المصحف؟|الفاتحة
+س|من ابنة النبي ﷺ زوجة علي بن أبي طالب؟|فاطمة الزهراء
+ث|في أي بلد يقع المسجد الأقصى؟|فلسطين
+ب|ما أضخم حيوان يعيش على اليابسة؟|فيل
+ع|ما الفيتامين الذي يصنعه الجلد عند التعرض للشمس؟|فيتامين د
+ك|من المنتخب الفائز بكأس العالم 2018؟|فرنسا
+ع|في أي جزء من الجسم توجد أطول عظمة؟|الفخذ
+#ق
+ث|ما عاصمة مصر؟|القاهرة
+س|في أي مدينة يقع المسجد الأقصى؟|القدس
+ع|ما العضو الذي يضخ الدم في الجسم؟|القلب
+ك|ما الدولة التي استضافت كأس العالم 2022؟|قطر
+ب|ما الحيوان الذي يتسلق الأشجار ويشتهر بحب الموز؟|قرد
+ع|ما الجرم الطبيعي الذي يدور حول الأرض؟|القمر
+س|ما السورة التي تذكر ليلة خيرًا من ألف شهر؟|القدر
+#ك
+س|ما البيت الذي يتجه إليه المسلمون في صلاتهم؟|الكعبة
+س|ما السورة التي تُستحب قراءتها يوم الجمعة؟|الكهف
+ث|ما عاصمة أوكرانيا؟|كييف
+ث|ما الدولة التي عاصمتها أوتاوا؟|كندا
+ع|ما العضو الذي ينقّي الدم وينتج البول؟|كلية
+ب|ما الشيء الذي له أوراق وليس شجرة ونقرؤه؟|كتاب
+ك|من المنتخب الذي خسر نهائي كأس العالم 2018؟|كرواتيا
+ع|ما المعدن المهم للعظام الموجود في الحليب؟|كالسيوم
+#ل
+ث|ما عاصمة بريطانيا؟|لندن
+ث|ما الدولة العربية التي تتوسط علمها شجرة الأرز؟|لبنان
+س|من النبي الذي كان ابن أخي إبراهيم عليه السلام؟|لوط عليه السلام
+س|من الحكيم الذي ذُكرت وصاياه لابنه في القرآن؟|لقمان
+ع|ما عضو التذوق؟|لسان
+ب|ما الفاكهة الصفراء الحامضة؟|ليمون
+ك|من قائد الأرجنتين المتوج بكأس العالم 2022؟|ليونيل ميسي
+ع|ماذا نأخذ للوقاية من مرض معدٍ قبل الإصابة به؟|لقاح
+#م
+س|أين وُلد النبي ﷺ؟|مكة المكرمة
+س|من النبي الملقب بكليم الله؟|موسى عليه السلام
+ث|في أي دولة تقع أهرامات الجيزة؟|مصر
+ع|ما الكوكب الملقب بالكوكب الأحمر؟|المريخ
+ب|ما الفاكهة الصفراء الطويلة التي نقشرها باليد؟|موز
+ك|من اللاعب المصري الذي فاز مع ليفربول بدوري الأبطال 2019؟|محمد صلاح
+ع|ما أكبر كواكب المجموعة الشمسية؟|المشتري
+#ن
+س|من النبي الذي صنع السفينة؟|نوح عليه السلام
+ب|ما الحشرة التي تصنع العسل؟|نحلة
+ث|ما النهر الذي يمر بالقاهرة والخرطوم؟|النيل
+ع|ما الغاز الأكثر وفرة في الغلاف الجوي؟|النيتروجين
+ث|ما الدولة التي عاصمتها أوسلو؟|النرويج
+ك|من اللاعب البرازيلي الذي لعب لبرشلونة وباريس سان جيرمان والهلال؟|نيمار
+س|ما السورة التي وردت فيها البسملة مرتين؟|النمل
+ك|ما نادي مدينة الرياض الذي يلعب بالأصفر والأزرق؟|النصر
+#ه
+س|ما الحدث الذي بدأ به التقويم الإسلامي؟|الهجرة
+س|من أخو موسى عليه السلام الذي كان نبيًا معه؟|هارون عليه السلام
+ث|ما عاصمة كوبا؟|هافانا
+ث|في أي دولة يقع تاج محل؟|الهند
+ع|ما أخف العناصر الكيميائية؟|الهيدروجين
+س|ما الطائر الذي جاء سليمان عليه السلام بخبر سبأ؟|الهدهد
+ك|ما النادي السعودي الملقب بالزعيم؟|الهلال
+ع|ما الغاز الخفيف الذي تُملأ به البالونات الطائرة؟|الهيليوم
+#و
+س|ماذا يفعل المسلم بالماء قبل الصلاة؟|الوضوء
+س|ما الصلاة التي يُختم بها قيام الليل وعدد ركعاتها فردي؟|الوتر
+ث|ما عاصمة الولايات المتحدة؟|واشنطن
+ث|ما عاصمة بولندا؟|وارسو
+ب|ما الزهرة ذات الأشواك التي تُهدى في المناسبات؟|وردة
+ع|ما الحيوان الضخم الذي يحمل قرنًا على أنفه؟|وحيد القرن
+ك|ما المنتخب الذي لعب له غاريث بيل؟|ويلز
+#ي
+س|من النبي الذي رأى أحد عشر كوكبًا في منامه؟|يوسف عليه السلام
+س|من النبي الذي التقمه الحوت؟|يونس عليه السلام
+ث|ما الدولة الملقبة ببلاد الشمس المشرقة؟|اليابان
+ث|ما الدولة العربية التي عاصمتها صنعاء؟|اليمن
+ب|ما العضو الذي فيه خمسة أصابع ونصافح به؟|يد
+ع|ما الثمرة الحمضية التي تشبه البرتقال وتُقشر بسهولة؟|يوسفي
+ك|ما النادي الإيطالي الملقب بالسيدة العجوز؟|يوفنتوس
+ث|ما عاصمة أرمينيا؟|يريفان
+</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../lib/net.js" data-game="huroof"></script>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CAT={ث:'ثقافي',س:'إسلامي',ع:'علمي',ب:'بديهي',ك:'كروي',خ:'خاص فيكم'}, KEY='huroof-v1';
+// أول حرف في الجواب بعد تجاهل «ال» التعريف
+const first=a=>String(a).trim().replace(/^ال(?=.)/,'').replace(/^[أإآ]/,'ا')[0];
+const BANK=[]; { let l=''; for(const r of $('bank').textContent.trim().split('\n')){ if(r[0]==='#')l=r[1]; else{const [c,q,a]=r.split('|');BANK.push({l,c,q,a})} } }
+const LETTERS=[...new Set(BANK.map(x=>x.l))];
+const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={names:['الأخضر','العنابي'],score:[0,0],used:{},edits:{},extra:[],own:[],letters:[],cur:null,over:null,hist:[],secs:10,hp:{on:false,name:'',team:0},trap:[],bonus:null,ev:'',stars:[],priv:[],gone:[],privOn:true,mode:'classic',other:{}};
+let role='',me={name:'',team:0},room=null,roomState='wait',sample=null,T0=Date.now(),tick=0,myBuzz=0,myQs=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const party=()=>S.mode==='party',ours=()=>S.mode==='ours',TITLE={classic:'خلايا الحروف',party:'خلايا الحروف: الحوسة',ours:'خلايا الحروف: أسئلتنا'},DEF={ours:['الأزرق','البني'],classic:['الأخضر','العنابي'],party:['البرتقالي','النيلي']};
+const PER=['names','score','own','letters','trap','cur','over','bonus','ev','hist','stars'];
+function look(m){document.body.dataset.mode=m;$('mC').setAttribute('aria-pressed',m==='classic');$('mP').setAttribute('aria-pressed',m==='party')}
+// كل نمط له جولته ونتيجته
+function setMode(m){if(m!==S.mode){const keep={};PER.forEach(k=>keep[k]=S[k]);const o=S.other[m]||{names:[...DEF[m]],score:[0,0],own:[],letters:[],trap:[],cur:null,over:null,bonus:null,ev:'',hist:[],stars:[]};S.other={...S.other,[S.mode]:keep};S.mode=m;Object.assign(S,o);save()}
+  look(m);$('nA').value=S.names[0];$('nB').value=S.names[1];$('goA').textContent='ادخل لاعب مع '+S.names[0];$('goB').textContent='ادخل لاعب مع '+S.names[1]}
+const cls=t=>t?'b':'a';
+
+/* ---------- اللوحة ---------- */
+const nb=(i)=>{const r=Math.floor(i/5),c=i%5,o=r%2;return [[r,c-1],[r,c+1],[r-1,c-1+o],[r-1,c+o],[r+1,c-1+o],[r+1,c+o]].filter(([y,x])=>y>=0&&y<5&&x>=0&&x<5).map(([y,x])=>y*5+x)};
+// الأخضر يمين-يسار، العنابي فوق-تحت
+function path(own,t){
+  const start=i=>t?i<5:i%5===0,end=i=>t?i>=20:i%5===4,from={},q=[];
+  own.forEach((o,i)=>{if(o===t&&start(i)){from[i]=-1;q.push(i)}});
+  while(q.length){let i=q.shift();if(end(i)){const p=[];while(i>=0){p.push(i);i=from[i]}return p}
+    for(const n of nb(i))if(own[n]===t&&!(n in from)){from[n]=i;q.push(n)}}
+  return null;
+}
+function newRound(){
+  // في «أسئلتنا» كل سؤال مكتوب له خلية بحرفه، والباقي حروف عامة
+  const L=ours()?shuffle(S.priv.filter(x=>!S.used[x.q]).map(x=>x.l)).slice(0,25):[];
+  for(const l of shuffle([...LETTERS]).sort((a,b)=>L.includes(a)-L.includes(b)))if(L.length<25)L.push(l);
+  S.letters=shuffle(L);S.own=Array(25).fill(null);S.trap=Array(25).fill(null);
+  if(party()){const at=shuffle([...Array(25).keys()]);['mine','mine','gold','steal'].forEach((k,i)=>S.trap[at[i]]=k)}
+  S.cur=null;S.over=null;S.bonus=null;S.ev='';S.hist=[];stop();save();draw();push()}
+function drawBoard(){
+  const W=86.6,won=S.over?S.over.path:[];
+  let h='<path d="M0 0H596L298 260Z M0 520H596L298 260Z" fill="var(--b)"/><path d="M0 0V520L298 260Z M596 0V520L298 260Z" fill="var(--a)"/>';
+  S.letters.forEach((l,i)=>{const r=Math.floor(i/5),c=i%5,x=60+43.3+c*W+(r%2)*43.3,y=110+r*75,o=S.own[i];
+    const p=[[0,-50],[43.3,-25],[43.3,25],[0,50],[-43.3,25],[-43.3,-25]].map(([a,b])=>(x+a)+','+(y+b)).join(' ');
+    h+=`<g class="c${won.includes(i)?' won':''}${S.bonus?S.bonus.cells.includes(i)?' pickme':' dim':''}" data-i="${i}" tabindex="0" role="button" aria-label="حرف ${l}${o===null?'':'، '+esc(S.names[o])}">${ours()?`<rect class="s" x="${x-38}" y="${y-33}" width="76" height="66" rx="16"`:party()?`<circle class="s" cx="${x}" cy="${y}" r="41"`:`<polygon class="s" points="${p}"`} fill="${o===null?'var(--cell)':o?'var(--b)':'var(--a)'}" stroke="#2B1803" stroke-width="4"/><text x="${x}" y="${y+16}" fill="${o===null?'#2B1803':'#fff'}">${l}</text></g>`});
+  $('board').innerHTML=h;
+}
+function players(t){const seen=role==='host'&&S.hp.on&&S.hp.team===t?[S.hp.name+' (المقدم)']:[];for(const p of room?room.peers():[])if(p.presence.role==='player'&&p.presence.team===t)seen.push(String(p.presence.name||'لاعب').slice(0,20));return seen}
+const phones=()=>(room?room.peers():[]).some(p=>p.presence.role==='player');
+function drawTeams(){
+  [['tA',0,'يوصل بين اليمين واليسار'],['tB',1,'يوصل بين فوق وتحت']].forEach(([id,t,d])=>{const p=players(t);
+    $(id).innerHTML=`<b>${esc(S.names[t])}</b><strong>${S.score[t]}</strong><span>${d}</span>${p.length?'<ul>'+p.map(n=>`<li>${esc(n)}</li>`).join('')+'</ul>':''}`});
+  $('qA').textContent=S.names[0];$('qB').textContent=S.names[1];
+}
+function drawT(){$('tVal').textContent=S.secs?S.secs+' ثانية':'بدون وقت';$('tMinus').disabled=!S.secs;$('tPlus').disabled=S.secs>=120}
+function draw(){drawT();$('hT').textContent=TITLE[S.mode];$('ourBtn').hidden=!ours();$('starBtn').hidden=S.mode==='classic';drawOurs();$('meBtn').textContent=S.hp.on?'تلعب باسم '+S.hp.name:'ألعب معهم';drawBoard();drawTeams();$('undo').disabled=!S.hist.length;
+  $('say').textContent=S.bonus?`فريق ${S.names[S.bonus.t]} يختار خلية من الخلايا المضيئة.`:S.over?`فاز فريق ${S.names[S.over.t]} بالجولة. اضغط «جولة جديدة» للمتابعة.`:roomState==='none'?'دخول الجوالات غير متاح في هذا العرض. استخدموا الجرس من شاشة السؤال.':ours()&&!S.priv.length?'اكتبوا أسئلتكم أول من الجوالات أو من زر «أسئلتنا»، وبعدها اختاروا حرفًا.':'اختاروا حرفًا';
+  drawQ()}
+
+/* ---------- الأسئلة ---------- */
+function pick(l,not){
+  const pv=ours()?S.priv.filter(x=>x.l===l&&x.q!==not&&!S.used[x.q]):[];
+  if(pv.length){const x=pv[Math.floor(Math.random()*pv.length)];S.used[x.q]=1;return x}
+  let pool=[...S.extra,...BANK].filter(x=>x.l===l&&x.q!==not);
+  const min=Math.min(...pool.map(x=>S.used[x.q]||0));pool=pool.filter(x=>(S.used[x.q]||0)===min);
+  const fresh=pool.filter(x=>x.s!==undefined);if(fresh.length)pool=fresh;
+  const x=pool[Math.floor(Math.random()*pool.length)];S.used[x.q]=(S.used[x.q]||0)+1;return x;
+}
+function open(i,not){S.ev='';const x=pick(S.letters[i],not);S.cur={i,x,n:Date.now(),shown:false,win:null,out:[],edit:false};save();stop();drawQ();push()}
+const val=x=>({...x,...(S.edits[x.q]||{})}), txt=x=>S.edits[x.q]?.t||x.q;
+function drawQ(){
+  const d=$('qDlg'),c=S.cur;if(!c||role!=='host'){if(d.open)d.close();return}
+  const v=val(c.x),w=c.win,N=S.names.map(esc);
+  let h=`<div class="head"><div class="hex">${c.x.l}</div><span><b>سؤال ${CAT[c.x.c]||'عام'}</b>${c.x.by?'<br>كتبه '+esc(c.x.by):''}</span><button class="q" data-do="close">${S.hp.on&&c.shown?'ما أخذها أحد':'رجوع'}</button></div><p class="qt">${esc(txt(c.x))}</p>`;
+  if(w)h+=`<div class="win t${cls(w.team)}"><span>${esc(w.name)}</span><span id="clock"></span></div>`;
+  if(w&&!c.shown)h+=`<div class="row"><button class="q" id="pause" data-do="pause">أوقف الوقت</button><button class="q" data-do="more">زد 5 ثوانٍ</button><button class="q" data-do="again" ${S.secs?'':'disabled'}>الوقت من جديد</button></div>`;
+  const mine=S.hp.on&&!w&&!c.shown;if(mine)h+=`<button class="${cls(S.hp.team)}" style="min-height:96px;font-size:28px" data-do="mine" ${c.out.includes(S.hp.team)||c.x.by===S.hp.name?'disabled':''}>اضغط يا ${esc(S.hp.name)}</button>`;
+  if(!w&&!c.shown&&!(mine&&phones()))h+=`<div class="two">${[0,1].map(t=>`<button class="${cls(t)}" data-do="bell${t}" ${c.out.includes(t)?'disabled':''}>جرس ${N[t]}</button>`).join('')}</div>`;
+  if(c.edit)h+=`<label for="eQ">نص السؤال<textarea id="eQ" rows="2">${esc(txt(c.x))}</textarea></label><label for="eA">الإجابة الصحيحة<input id="eA" value="${esc(v.a)}"></label><div class="row"><button data-do="saveEdit">حفظ التعديل</button><button class="q" data-do="cancelEdit">إلغاء</button></div>`;
+  else if(c.shown){h+=`<p class="ans">${esc(v.a)}</p>`;if(/^https:\/\//.test(c.x.s||''))h+=`<p class="note"><a href="${esc(c.x.s)}" target="_blank" rel="noopener" style="color:inherit">مصدر الإجابة</a></p>`}
+  if(!c.edit){
+    h+=`<div class="row">${c.shown?'<button class="q" data-do="edit">تعديل الإجابة</button>':'<button data-do="show">إظهار الإجابة</button>'}${w?'<button class="q" data-do="wrong">إجابة خاطئة</button>':''}<button class="q" data-do="other">سؤال غيره</button></div>`;
+    h+=`<div class="two"><button class="a" data-do="give0">الخلية لفريق ${N[0]}</button><button class="b" data-do="give1">الخلية لفريق ${N[1]}</button></div>`}
+  $('qBody').innerHTML=h;paint();if(!d.open)d.showModal();
+}
+let left=null,paused=false;
+function stop(){clearInterval(tick);left=null;paused=false}
+function paint(){const e=$('clock'),p=$('pause');if(e)e.textContent=left===null?'':left>0?left:'انتهى الوقت';if(p){p.disabled=!left;p.textContent=paused?'كمّل الوقت':'أوقف الوقت'}}
+function run(){clearInterval(tick);tick=setInterval(()=>{if(paused||!left)return;left--;paint();push()},1000)}
+function clock(){stop();if(S.secs){left=S.secs;run()}paint()}
+function bell(name,team,p){const c=S.cur;if(!c||c.win||c.shown||c.out.includes(team))return;c.win={name,team,p:!!p};save();drawQ();clock();push()}
+function snap(){S.hist.push(JSON.parse(JSON.stringify({own:S.own,score:S.score,over:S.over,trap:S.trap,bonus:S.bonus,stars:S.stars})));if(S.hist.length>30)S.hist.shift()}
+function check(t){const p=path(S.own,t);if(p&&!S.over){S.over={t,path:p};S.score[t]++}}
+const best=()=>{const m=Math.max(0,...S.stars.map(x=>x.n));return m?S.stars.filter(x=>x.n===m):[]};
+function show(kind,title,text,l){S.ev=title;save();draw();push();
+  const g={gold:'#FFC93C',steal:'#8FD3FF',mine:'#FF8A5C',win:'#FFF3D0'}[kind];$('evHex').style.background=g;$('evHex').textContent=l;$('evT').textContent=title;$('evP').textContent=text;$('evNew').hidden=kind!=='win';$('evOk').textContent=S.bonus?'اختاروا الخلية':kind==='win'?'شوف اللوحة':'كمّل';$('evDlg').showModal()}
+function won(l){const b=best();show('win',`فاز فريق ${S.names[S.over.t]}`,b.length?`نجم الجلسة حتى الآن: ${b.map(x=>x.name).join('، ')}`:'مبروك الجولة',l)}
+function give(t){const c=S.cur,i=c.i,l=S.letters[i],k=S.trap[i],N=S.names[t];snap();S.own[i]=t;
+  if(S.mode!=='classic'&&c.win&&c.win.p&&c.win.team===t){const x=S.stars.find(x=>x.name===c.win.name&&x.team===t);if(x)x.n++;else S.stars.push({name:c.win.name,team:t,n:1})}
+  S.cur=null;stop();check(t);
+  if(S.over)return won(l);
+  if(k==='mine')return show(k,'كان فيها لغم',`فريق ${N} جاوب صح ونجا منه.`,l);
+  if(k==='gold'||k==='steal'){
+    const near=nb(i).filter(n=>S.own[n]===null),theirs=S.own.map((o,n)=>o===1-t?n:-1).filter(n=>n>=0),cells=k==='steal'&&theirs.length?theirs:near;
+    if(cells.length)S.bonus={t,cells};
+    return show(k,k==='gold'?'خلية ذهبية':'خلية سرقة',!cells.length?'ما بقى خلية تنأخذ، راحت عليكم المفاجأة.':k==='gold'?`فريق ${N} ياخذ معها خلية مجاورة.`:theirs.length?`فريق ${N} يسرق خلية من فريق ${S.names[1-t]}.`:`ما عند الخصم خلايا، فياخذ فريق ${N} خلية مجاورة.`,l)}
+  S.ev='';save();draw();push()}
+function blow(){const c=S.cur,t=1-c.win.team,l=S.letters[c.i];snap();S.own[c.i]=t;S.cur=null;stop();check(t);
+  if(S.over)return won(l);show('mine','انفجر اللغم',`الجواب غلط، والخلية راحت لفريق ${S.names[t]}.`,l)}
+function take(i){const t=S.bonus.t;snap();S.own[i]=t;S.trap[i]=null;S.bonus=null;S.ev='';check(t);if(S.over)return won(S.letters[i]);save();draw();push()}
+const act={
+  pause(){paused=!paused;paint();push()},more(){left=(left||0)+5;run();paint();push()},again(){clock();push()},
+  // مهلة قصيرة تعادل تأخر الشبكة عند بقية اللاعبين
+  mine(){const c=S.cur,n=c.n;const b=document.querySelector('[data-do=mine]');if(b)b.disabled=true;setTimeout(()=>{if(S.cur===c&&c.n===n)bell(S.hp.name,S.hp.team,true)},250)},
+  close(){if(S.hp.on&&S.cur.shown&&S.cur.win&&S.trap[S.cur.i]==='mine')return blow();S.cur=null;stop();save();drawQ();push()},
+  show(){S.cur.shown=true;stop();save();drawQ();push()},
+  wrong(){const c=S.cur;if(S.trap[c.i]==='mine')return blow();c.out.push(c.win.team);c.win=null;c.n=Date.now();stop();save();drawQ();push()},
+  other(){open(S.cur.i,S.cur.x.q)},
+  edit(){S.cur.edit=true;drawQ()},cancelEdit(){S.cur.edit=false;drawQ()},
+  saveEdit(){const t=$('eQ').value.trim(),a=$('eA').value.trim();if(!t||!a)return;S.edits[S.cur.x.q]={t,a};S.cur.edit=false;save();drawQ();push()},
+  bell0(){bell(S.names[0],0)},bell1(){bell(S.names[1],1)},give0(){give(0)},give1(){give(1)}
+};
+$('qBody').onclick=e=>{const b=e.target.closest('[data-do]');if(b&&S.cur)act[b.dataset.do]()};
+$('qDlg').addEventListener('cancel',e=>{e.preventDefault();if(S.cur)act.close()});
+const hit=e=>{const g=e.target.closest('.c');if(!g||S.over)return;const i=+g.dataset.i;if(S.bonus){if(S.bonus.cells.includes(i))take(i);return}if(S.own[i]===null)open(i)};
+$('board').onclick=hit;$('board').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit(e)}};
+$('undo').onclick=()=>{const h=S.hist.pop();if(h){Object.assign(S,h);S.ev='';save();draw();push()}};
+let sure=0;$('newRound').onclick=()=>{const b=$('newRound');if(!S.over&&S.own.some(o=>o!==null)&&Date.now()-sure>4000){sure=Date.now();b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>b.textContent='جولة جديدة',4000);return}sure=0;b.textContent='جولة جديدة';newRound()};
+$('evOk').onclick=()=>$('evDlg').close();$('evNew').onclick=()=>{$('evDlg').close();newRound()};
+/* ---------- نجم الجلسة ---------- */
+$('starBtn').onclick=()=>{const b=best();$('starT').textContent=b.length?(b.length>1?'نجوم الجلسة: ':'نجم الجلسة: ')+b.map(x=>x.name).join('، '):'ما فيه نجم للحين';
+  $('starL').innerHTML=[...S.stars].sort((a,b)=>b.n-a.n).map(x=>`<li><b>${esc(x.name)}</b><span>${esc(S.names[x.team])}، ${x.n} صح</span></li>`).join('');$('starZ').textContent='ابدأ جلسة جديدة';$('starDlg').showModal()};
+$('starX').onclick=()=>$('starDlg').close();
+$('starZ').onclick=()=>{const b=$('starZ');if(b.textContent[0]!=='ت'){b.textContent='تأكيد: صفّر النجوم والنتيجة';return}S.stars=[];S.score=[0,0];$('starDlg').close();newRound()};
+/* ---------- أسئلتنا ---------- */
+const mk=(q,a,by)=>{q=q.trim().slice(0,100);a=a.trim().slice(0,30);const l=first(a);return q&&LETTERS.includes(l)?{id:Math.random().toString(36).slice(2,10),l,c:'خ',q,a,by}:null};
+const BAD='الإجابة لازم تبدأ بحرف عربي.';
+function drawOurs(){const left=S.priv.filter(x=>!S.used[x.q]),by={};left.forEach(x=>by[x.by]=(by[x.by]||0)+1);
+  $('ourBtn').textContent=left.length?`أسئلتنا (${left.length})`:'أسئلتنا';
+  $('ourP').textContent=left.length?`باقي ${left.length} ما انلعبت. ${Object.entries(by).map(([n,c])=>n+': '+c).join('، ')}. تطلع قبل غيرها إذا فتحتوا حرفها.`:'كل لاعب يكتب أسئلته من جواله، أو اكتبوها هنا بالدور.';
+  $('ourDet').hidden=!S.priv.length;
+  $('ourL').innerHTML=S.priv.map(x=>`<li><span><b>${esc(x.l)}</b> ${esc(x.q)} <b>${esc(x.a)}</b></span><button class="q" data-del="${esc(x.id)}">حذف</button></li>`).join('')}
+function addOurs(list,by){let n=0;for(const x of Array.isArray(list)?list.slice(0,10):[]){
+    if(!x||typeof x.q!=='string'||typeof x.a!=='string'||typeof x.id!=='string'||S.gone.includes(x.id)||S.priv.some(p=>p.id===x.id||p.q===x.q)||S.priv.length>=200)continue;
+    const m=mk(x.q,x.a,String(by).slice(0,20));if(m){m.id=x.id.slice(0,20);S.priv.push(m);n++}}
+  if(n){if(ours()&&role==='host'&&!S.cur&&!S.over&&S.own.every(o=>o===null))newRound();else{save();drawOurs()}}return n}
+$('ourBtn').onclick=()=>{$('ourDet').open=false;$('oSay').textContent='';if(!$('oBy').value)$('oBy').value=S.hp.name;drawOurs();$('ourDlg').showModal()};
+$('ourX').onclick=()=>$('ourDlg').close();
+$('ourL').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;S.gone=[...S.gone,b.dataset.del].slice(-300);S.priv=S.priv.filter(x=>x.id!==b.dataset.del);save();drawOurs()};
+$('oForm').onsubmit=e=>{e.preventDefault();const by=$('oBy').value.trim(),m=mk($('oQ').value,$('oA').value,by);if(!m||!by){$('oSay').textContent=BAD;return}
+  $('oSay').textContent=addOurs([m],by)?`انضاف في خلية حرف ${m.l}.`:'السؤال موجود من قبل.';$('oQ').value=$('oA').value='';$('oQ').focus()};
+$('wForm').onsubmit=e=>{e.preventDefault();if(myQs.length>=10){$('wSay').textContent='وصلت 10 أسئلة، وهذا الحد لكل لاعب.';return}
+  const m=mk($('wQ').value,$('wA').value,me.name);if(!m){$('wSay').textContent=BAD;return}
+  myQs.push({id:m.id,q:m.q,a:m.a});push();$('wSay').textContent=`انرسل في خلية حرف ${m.l}. كتبت ${myQs.length} من 10.`;$('wQ').value=$('wA').value='';$('wQ').focus()};
+$('meBtn').onclick=()=>{let n=S.hp.name;try{n=n||localStorage.getItem(KEY+'-me')||''}catch{}$('meName').value=n;$('meA').textContent='مع '+S.names[0];$('meB').textContent='مع '+S.names[1];$('meOff').hidden=!S.hp.on;$('meDlg').showModal()};
+const setMe=(on,team)=>{const n=$('meName').value.trim();if(on&&!n){$('meName').focus();return}S.hp={on,name:n||S.hp.name,team};save();$('meDlg').close();draw();push()};
+$('meA').onclick=()=>setMe(true,0);$('meB').onclick=()=>setMe(true,1);$('meOff').onclick=()=>setMe(false,S.hp.team);$('meX').onclick=()=>$('meDlg').close();$('meForm').onsubmit=e=>e.preventDefault();
+const setT=d=>{S.secs=Math.max(0,Math.min(120,S.secs+d));save();drawT()};
+$('tMinus').onclick=()=>setT(-5);$('tPlus').onclick=()=>setT(5);
+$('showQR').onclick=()=>$('qrDlg').showModal();$('qrClose').onclick=()=>$('qrDlg').close();
+
+/* ---------- تحديث الأسئلة ---------- */
+$('fresh').onclick=async()=>{
+  const b=$('fresh');b.disabled=true;b.textContent='جاري كتابة أسئلة جديدة';
+  try{
+    const lim=await sample.limits().catch(()=>({})), old=S.extra.slice(-56).map(x=>x.a).concat(shuffle([...BANK]).slice(0,60).map(x=>x.a));
+    const list=await sample.json(`اكتب 28 سؤال مسابقات بالعربية الفصحى السهلة، سؤالًا واحدًا لكل حرف من: ${LETTERS.join(' ')}.
+الشرط: الإجابة كلمة إلى ثلاث كلمات تبدأ بالحرف نفسه (تُتجاهل «ال» التعريف)، ولها جواب واحد صحيح مؤكد. لا تكتب سؤالًا تشك في إجابته.
+وزّعها بين: ث ثقافية، س إسلامية، ع علمية، ب بديهية، ك كروية. اجعل الأسئلة الكروية والثقافية من أحداث حديثة مع ذكر السنة، وتحقق منها بالبحث.
+لا تكرر هذه الإجابات: ${old.join('، ')}.
+أعد مصفوفة JSON فقط، كل عنصر: {"l":"الحرف","c":"ث|س|ع|ب|ك","q":"السؤال","a":"الإجابة","s":"رابط المصدر أو نص فارغ"}`,lim.webSearch?{webSearch:true}:{});
+    const have=new Set([...BANK,...S.extra].map(x=>x.q));let n=0;
+    for(const x of Array.isArray(list)?list:[]){if(!x||typeof x.q!=='string'||typeof x.a!=='string'||!LETTERS.includes(x.l)||!CAT[x.c]||first(x.a)!==x.l||have.has(x.q)||x.q.length>220||x.a.length>50)continue;
+      have.add(x.q);S.extra.push({l:x.l,c:x.c,q:x.q,a:x.a,s:String(x.s||'')});n++}
+    S.extra=S.extra.slice(-400);save();$('say').textContent=n?`أُضيف ${n} سؤالًا جديدًا، وتظهر قبل غيرها.`:'ما وصلت أسئلة صالحة. جرّب مرة ثانية.';
+  }catch(e){$('say').textContent=e&&e.code==='rate_limited'?'وصلت حد الاستخدام الآن. جرّب بعد قليل.':'تعذر تحديث الأسئلة. الأسئلة الأساسية تعمل كالمعتاد.'}
+  b.disabled=false;b.textContent='حدّث الأسئلة';
+};
+
+/* ---------- الربط بين الجوالات ---------- */
+function push(){
+  if(!room||!role)return;
+  const c=S.cur;
+  const p=role==='host'?{role,mode:S.mode,t:T0,names:S.names,n:c?c.n:0,l:c?c.x.l:'',q:c?txt(c.x).slice(0,300):'',open:!!(c&&!c.win&&!c.shown),win:c?c.win:null,out:c?c.out:[],over:S.over?S.over.t:-1,left:c&&c.win&&!c.shown?left:null,paused,ev:S.ev,by:c?c.x.by||'':'',ans:c&&c.shown&&S.hp.on?val(c.x).a.slice(0,100):''}
+    :{role,name:me.name,team:me.team,buzz:myBuzz,qs:myQs};
+  room.presence(p).catch(()=>{});
+}
+function onPeers(ch){
+  if(role==='host'){const c=S.cur;
+    for(const p of [...ch.updated,...ch.joined])if(p.presence.role==='player'&&p.presence.qs)addOurs(p.presence.qs,p.presence.name||'لاعب');
+    if(c&&!c.win&&!c.shown)for(const p of [...ch.updated,...ch.joined]){const x=p.presence;if(x.role==='player'&&x.buzz===c.n&&(x.team===0||x.team===1)&&!c.out.includes(x.team)&&!(c.x.by&&c.x.by===x.name)){bell(String(x.name||'لاعب').slice(0,20),x.team,true);break}}
+    drawTeams()}
+  else if(role==='player')drawPlay();
+}
+function hostP(){let h=null;for(const p of room?room.peers():[])if(p.presence.role==='host'&&(!h||p.presence.t>h.t))h=p.presence;return h}
+function drawPlay(){
+  const h=hostP(),b=$('buzz'),names=Array.isArray(h?.names)?h.names:S.names;
+  if(h&&TITLE[h.mode])look(h.mode);
+  $('pTeam').textContent='فريق '+names[me.team];$('pTeam').style.cssText=`padding:8px 22px;border-radius:14px;color:#fff;background:var(--${cls(me.team)})`;
+  const joined=!!me.name;$('joinForm').hidden=joined;b.hidden=!joined;$('wq').hidden=!joined||h?.mode!=='ours';$('pq').hidden=!joined;$('pClock').hidden=$('pAns').hidden=true;
+  if(!joined){$('pSay').textContent='';return}
+  b.style.background=`var(--${cls(me.team)})`;let say='',can=false;
+  const out=Array.isArray(h?.out)&&h.out.includes(me.team);
+  if(roomState==='none')say='ما قدرنا نربط جوالك. تأكد من النت، ثم افتح الباركود من جديد.';
+  else if(!h)say='بانتظار المقدم';
+  else if(h.over===0||h.over===1)say=`فاز فريق ${names[h.over]}`;
+  else if(!h.n)say=h.ev?h.ev+'. بانتظار الحرف الجاي':'بانتظار اختيار الحرف';
+  else if(h.ans)say='الإجابة';
+  else if(h.win)say=h.win.team===me.team&&h.win.name===me.name?'سبقتهم، جاوب الآن':`الجواب عند ${h.win.name}`;
+  else if(h.by&&h.by===me.name)say='هذا سؤالك، خله لغيرك';
+  else if(out)say='راحت فرصة فريقكم في هذا السؤال';
+  else if(!h.open)say='انتهى السؤال';
+  else if(myBuzz===h.n)say='وصلت ضغطتك';
+  else{say=`حرف ${h.l}`;can=true}
+  $('pSay').textContent=say;$('pq').textContent=h&&h.n?h.q:'';
+  if(typeof h?.left==='number'){$('pClock').hidden=false;$('pClock').textContent=h.left>0?h.left+(h.paused?' (متوقف)':''):'انتهى الوقت'}
+  if(h?.ans){$('pAns').hidden=false;$('pAns').textContent=h.ans}
+  b.hidden=!$('pClock').hidden||!$('pAns').hidden;b.disabled=!can;
+}
+$('buzz').addEventListener('pointerdown',()=>press());$('buzz').onclick=()=>press();
+function press(){const h=hostP();if($('buzz').disabled||!h||myBuzz===h.n)return;myBuzz=h.n;push();drawPlay()}
+$('joinForm').onsubmit=e=>{e.preventDefault();const n=$('pName').value.trim();if(!n)return;me.name=n;try{localStorage.setItem(KEY+'-me',n)}catch{}push();drawPlay()};
+
+/* ---------- البداية ---------- */
+function view(r){role=r;$('home').hidden=!!r;$('host').hidden=r!=='host';$('play').hidden=r!=='player'}
+function host(){S.names=[$('nA').value.trim()||DEF[S.mode][0],$('nB').value.trim()||DEF[S.mode][1]];view('host');if(S.letters.length!==25)newRound();else{save();draw();push()}}
+function player(t){me.team=t;view('player');drawPlay();push()}
+$('goHost').onclick=host;$('mC').onclick=()=>setMode('classic');$('mP').onclick=()=>setMode('party');$('goHome').onclick=()=>{setMode(S.mode);view('')};
+$('goA').onclick=()=>player(0);$('goB').onclick=()=>player(1);
+const route=()=>{const h=location.hash;if(h.startsWith('#green'))player(0);else if(h.startsWith('#crimson'))player(1)};
+addEventListener('hashchange',route);
+function start(d){
+  S={...S,...read()};if(S.cur)S.cur.edit=false;setMode(ours()?'classic':S.mode);
+  try{$('pName').value=localStorage.getItem(KEY+'-me')||''}catch{}
+  if(d&&d.role==='host')host();else if(d&&d.role==='player'){me=d.me;myQs=d.myQs||[];player(me.team)}else route();
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({role,me,myQs}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+for(const i of ['goHost','goA','goB'])$(i).disabled=false;
+const none=()=>{room=null;roomState='none';if(role==='host')draw();if(role==='player')drawPlay()};
+if(window.claude?.use){
+  claude.use('room').then(r=>{if(!r)return none();room=r;roomState='on';r.onPeers(onPeers,none);push();if(role==='host')drawTeams()}).catch(none);
+  claude.use('sample').then(s=>{sample=s;$('fresh').hidden=!s}).catch(()=>{});
+}else none();
+}
+</script>
+</body>
+</html>
