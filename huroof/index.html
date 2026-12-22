@@ -2,16 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
 <title>خلايا الحروف</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../icon.png"><link rel="apple-touch-icon" href="../icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="../lib/fonts.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#FFC93C,#2A1804);--ink:light-dark(#2B1803,#FFE9B8);--card:light-dark(#FFF6DF,#3D2509);--cell:#FFF3D0;--a:#0A7D57;--b:#B3123F;--line:light-dark(#2B180333,#FFE9B833)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-[data-mode=party]{--bg:light-dark(#3AD1BC,#052E2A);--ink:light-dark(#06231F,#CFFBF2);--card:light-dark(#EFFFFB,#0B433D);--cell:#F4FFFC;--a:#C2410C;--b:#3B2FB5;--line:light-dark(#06231F33,#CFFBF233)}
-[data-mode=ours]{--bg:light-dark(#FF9DB2,#35101C);--ink:light-dark(#38091A,#FFDCE4);--card:light-dark(#FFF3F5,#4C1A2A);--cell:#FFF8F1;--a:#1D3FA6;--b:#7A3B12;--line:light-dark(#38091A33,#FFDCE433)}
+:root{color-scheme:light dark;--bg:#FFC93C;--ink:#2B1803;--card:#FFF6DF;--cell:#FFF3D0;--a:#0A7D57;--b:#B3123F;--line:#2B180333}
+[data-mode=party]{--bg:#3AD1BC;--ink:#06231F;--card:#EFFFFB;--cell:#F4FFFC;--a:#C2410C;--b:#3B2FB5;--line:#06231F33}
+[data-mode=ours]{--bg:#FF9DB2;--ink:#38091A;--card:#FFF3F5;--cell:#FFF8F1;--a:#1D3FA6;--b:#7A3B12;--line:#38091A33}
 .cup{position:relative;display:grid;place-items:center;width:210px;height:210px;margin:auto;overflow:hidden;border-radius:50%;isolation:isolate}
 .cup::before{content:"";position:absolute;inset:-20%;z-index:-1;background:repeating-conic-gradient(#FFC93C 0 15deg,#F59E1B 15deg 30deg);animation:spin 14s linear infinite}
 .cup svg{width:128px;height:128px;animation:bump .7s ease-in-out infinite alternate}
@@ -28,7 +28,7 @@ button{font:700 17px/1.3 Tajawal,Tahoma,sans-serif;min-height:46px;padding:8px 1
 button.q{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 button.a,.ta{background:var(--a);color:#fff}button.b,.tb{background:var(--b);color:#fff}
 button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid light-dark(#0B4FC4,#9CC4FF);outline-offset:2px}
+:focus-visible{outline:3px solid #0B4FC4;outline-offset:2px}
 input,textarea{font:500 17px/1.4 Tajawal,Tahoma,sans-serif;width:100%;min-height:46px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 label{display:grid;gap:4px;font-weight:700}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
