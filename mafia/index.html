@@ -10,6 +10,11 @@
 <style>
 :root{color-scheme:dark;--sky:#241552;--far:#3A2673;--near:#130A33;--orb:#F6E7C8;--ink:#FBF1DE;--card:#36236E;--line:#FBF1DE3d;--red:#E23744;--on:#fff}
 [data-day]{color-scheme:light;--sky:#F9B25E;--far:#E58A4B;--near:#B9572F;--orb:#FFF3C9;--ink:#33102B;--card:#FFE3B8;--line:#33102B40;--red:#B8152A}
+.cup{position:relative;display:grid;place-items:center;width:210px;height:210px;margin:auto;overflow:hidden;border-radius:50%;isolation:isolate}
+.cup::before{content:"";position:absolute;inset:-20%;z-index:-1;background:repeating-conic-gradient(#FFC93C 0 15deg,#F59E1B 15deg 30deg);animation:spin 14s linear infinite}
+.cup svg{width:128px;height:128px;animation:bump .7s ease-in-out infinite alternate}
+@keyframes spin{to{transform:rotate(1turn)}}@keyframes bump{from{transform:rotate(-7deg) scale(.94)}to{transform:rotate(7deg) scale(1.06)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:none;pointer-events:none;max-width:none;max-height:none}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{background:#241552}
 body{margin:0;min-height:100vh;background:var(--sky);color:var(--ink);font:500 17px/1.6 Tajawal,Tahoma,sans-serif;overflow-x:clip}
@@ -78,6 +83,29 @@ const TIE={rev:'يبررون ونعيد التصويت بينهم',none:'محد 
 const my=get('id',null)||Math.random().toString(36).slice(2,8);put('id',my);
 let me={n:get('nm',''),in:false},G=null,room=null,A={k:-1},show=false,tmS='',dl=0,T0=0,cur='',ac=null,quit=0,kOpen=false,kSure='';
 
+/* ---------- الاحتفال ---------- */
+const CUP='<div class="cup"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M26 20H10q0 26 22 30M74 20h16q0 26-22 30" fill="none" stroke="#7A3B12" stroke-width="7"/><path d="M24 12h52q2 44-26 52Q22 56 24 12z" fill="#FFF3C9" stroke="#7A3B12" stroke-width="5" stroke-linejoin="round"/><path d="M50 22l4.500 9.500 10.500 1.300-7.700 7.200 2 10.300L50 45.200l-9.300 5.100 2-10.300-7.700-7.200 10.500-1.300z" fill="#E23744"/><path d="M45 64h10v12H45zM32 76h36v12H32z" fill="#7A3B12"/></svg></div>';
+let au=null;addEventListener('pointerdown',()=>{try{au=au||new AudioContext();au.resume()}catch{}});
+function tune(won){if(!au)return;try{const t=au.currentTime+.05,n=(f,at,d,v=.16,k='triangle')=>{const o=au.createOscillator(),g=au.createGain();o.type=k;o.frequency.value=f;g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(v,t+at+.02);g.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(g).connect(au.destination);o.start(t+at);o.stop(t+at+d+.05)};
+  if(!won)return [[330,0],[294,.28],[262,.56],[196,.9]].forEach(([f,a])=>n(f,a,a>.8?.9:.26,.12));
+  [[392,0,.14],[392,.16,.14],[392,.32,.14],[523,.48,.5],[466,.98,.3],[523,1.3,.3],[659,1.62,1.3]].forEach(([f,a,d])=>{n(f,a,d);n(f*1.26,a,d,.08);n(f/2,a,d,.1)});
+  for(let i=0;i<26;i++){const l=au.sampleRate*.05|0,b=au.createBuffer(1,l,au.sampleRate),x=b.getChannelData(0);for(let j=0;j<l;j++)x[j]=(Math.random()*2-1)*(1-j/l);const q=au.createBufferSource(),g=au.createGain();q.buffer=b;g.gain.value=.12;q.connect(g).connect(au.destination);q.start(t+1.6+Math.random()*2.6)}}catch{}}
+let fx=0;
+function confetti(cols){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  cancelAnimationFrame(fx);$('fx')?.remove();const c=document.createElement('canvas');c.id='fx';c.setAttribute('aria-hidden','true');document.body.append(c);
+  try{c.popover='manual';c.showPopover()}catch{c.removeAttribute('popover')}
+  const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d'),P=[],s=Math.min(W,900);
+  const shot=(px,py,dir,n)=>{for(let i=0;i<n;i++){const a=dir+(Math.random()-.5)*.9,v=(.5+Math.random()*.75)*H*1.35;P.push({x:px,y:py,vx:Math.cos(a)*v*Math.min(1,s/600),vy:Math.sin(a)*v,r:5+Math.random()*7,a:Math.random()*6,w:(Math.random()-.5)*14,c:cols[i%cols.length],k:i%3})}};
+  const plan=[0,.7,1.5,2.4,3.2].map((t,i)=>({t,i}));let t0=performance.now(),last=t0;
+  const f=now=>{const t=(now-t0)/1000,d=Math.min(.04,(now-last)/1000);last=now;
+    while(plan.length&&plan[0].t<=t){const {i}=plan.shift();if(i%2){shot(W*(.25+Math.random()*.5),H*.45,-Math.PI/2,50)}else{shot(0,H*.95,-1.1,45);shot(W,H*.95,-Math.PI+1.1,45)}}
+    x.clearRect(0,0,W,H);
+    for(let i=P.length-1;i>=0;i--){const p=P[i];p.vy+=H*1.15*d;p.vx*=1-.9*d;p.vy*=1-.9*d;p.x+=p.vx*d+Math.sin(t*3+p.a)*.6;p.y+=p.vy*d;p.a+=p.w*d;if(p.y>H+20){P.splice(i,1);continue}
+      x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;if(p.k===2){x.beginPath();x.arc(0,0,p.r*.6,0,7);x.fill()}else x.fillRect(-p.r/2,-p.r*.3,p.r,p.r*(p.k?.6:.6*Math.abs(Math.cos(p.a*1.7))+.1));x.restore()}
+    if(plan.length||P.length&&t<9)fx=requestAnimationFrame(f);else c.remove()};
+  fx=requestAnimationFrame(f);
+}
 /* ================= جهاز صاحب اللعبة ================= */
 const P=i=>G.p.find(x=>x.i===i),alive=()=>G.p.filter(x=>x.a),maxMaf=n=>Math.max(1,Math.floor((n-1)/2));
 // العدد الفعلي لكل دور حسب عدد اللاعبين
@@ -183,6 +211,7 @@ function home(){const h=hostP();$('join').hidden=!h;$('join').textContent=h?'ا�
 /* ================= الشاشة لكل اللاعبين ================= */
 function send(v,okk){const g=G?pub():hostP()?.g;if(!g)return;A={k:g.k,v,ok:okk};if(G)recv(my,A);else{push();draw()}}
 const cnt=(n,a,b,c)=>n===1?a:n===2?b:n+' '+(n<11?c:a);
+const iWon=g=>{const x=g.p.find(y=>y.i===my);return !!x&&!x.x&&!!x.r&&(x.r==='m')===(g.win==='m')};
 const secs=n=>n?(n>=60&&n%60===0?cnt(n/60,'دقيقة','دقيقتين','دقائق'):cnt(n,'ثانية','ثانيتين','ثوانٍ')):'بدون';
 function view(g,s){
   if(['night','vote'].includes(g.ph)&&A.k===g.k&&g.p.some(x=>x.i===A.v&&!x.a))A={k:-1}; // اختياره طلع من اللعبة
@@ -216,7 +245,7 @@ function view(g,s){
   else if(g.ph==='judge'){h=`<h2>${N(g.acc)} يطلع؟</h2>${clk}`;
     h+=!live||g.acc===my?`<p>${g.acc===my?'القرار عندهم الآن.':'القرار للي باقي في اللعبة.'}</p>${wait()}`:done?`<p>صوتك: <b>${sel==='y'?'يطلع':'يبقى'}</b></p>${wait()}`:'<div class="row"><button data-v1="y">يطلع</button><button class="q" data-v1="n">يبقى</button></div><p>إذا تعادل القرار، يبقى.</p>';nx='أنهِ التصويت'}
   else if(g.ph==='out'){h=`<h2>${g.gone?N(g.gone)+' طلع من اللعبة':'محد طلع'}</h2><p>${esc(g.why)}</p>${died(g.gone)}${roster()}`}
-  else if(g.ph==='end'){const b=Math.max(0,...g.p.map(x=>x.u||0));h=`<h2>${g.win==='m'?'فازت المافيا':'فاز المواطنون'}</h2><ul class="list">${g.p.map(x=>`<li><span class="${x.a?'':'dead'}">${esc(x.n)}</span><b>${R[x.r][0]}</b></li>`).join('')}</ul>${b?`<p>أدق شك في الليل: <b>${g.p.filter(x=>x.u===b).map(x=>esc(x.n)).join('، ')}</b></p>`:''}`;nx='جولة جديدة'}
+  else if(g.ph==='end'){const b=Math.max(0,...g.p.map(x=>x.u||0));h=`${iWon(g)?CUP:''}<h2>${g.win==='m'?'فازت المافيا':'فاز المواطنون'}</h2>${iWon(g)?'<p><b>كفووو يا '+esc(mine.n)+'، أنت من الفايزين. صدّق عمرك!</b></p>':mine&&!mine.x?'<p>هالمرة عليكم. الجولة الجاية تردونها.</p>':''}<ul class="list">${g.p.map(x=>`<li><span class="${x.a?'':'dead'}">${esc(x.n)}</span><b>${R[x.r][0]}</b></li>`).join('')}</ul>${b?`<p>أدق شك في الليل: <b>${g.p.filter(x=>x.u===b).map(x=>esc(x.n)).join('، ')}</b></p>`:''}`;nx='جولة جديدة'}
   if(s&&!['lobby','roles','end'].includes(g.ph)&&!(g.ph==='night'&&live&&!done))h+=`<div>${show?card(s.r,mates+res)+'<button class="q" data-show>أخفِ دوري</button>':'<button class="q" data-show>شوف دوري</button>'}</div>`;
   h=kicked+h;
   if(H)h+=`<div class="host"><b>تحكم صاحب اللعبة</b><div class="row"><button class="${g.wait?.length?'q':''}" data-next ${g.ph==='lobby'&&g.p.length<4?'disabled':''}>${nx}</button>${g.tm?`<button class="q" data-pause>${g.tm.run?'أوقف الوقت':'كمّل الوقت'}</button><button class="q" data-more>زد 15 ثانية</button>`:''}<button class="q" data-quit>${quit?'تأكيد الإنهاء':g.ph==='lobby'?'إغلاق اللعبة':'إنهاء اللعبة'}</button>${['lobby','end'].includes(g.ph)?'':`<button class="q" data-kopen aria-expanded="${kOpen}">إخراج لاعب</button>`}</div>${kOpen&&!['lobby','end'].includes(g.ph)?`<p>اختر اللي تبي تخرجه. ما يقدر يرجع لهذي الجولة.</p><div class="row">${g.p.filter(x=>x.a&&x.i!==my).map(x=>`<button class="${kSure===x.i?'':'q'}" data-boot="${esc(x.i)}">${kSure===x.i?'تأكيد إخراج ':''}${esc(x.n)}</button>`).join('')}</div>`:''}</div>`;
@@ -226,7 +255,7 @@ function view(g,s){
 function draw(){
   const on=!!G||me.in;$('home').hidden=on;$('app').hidden=!on;if(!on){delete document.body.dataset.day;return home()}
   const h=G?null:hostP(),g=G?pub():h?.g;if(!g){$('app').innerHTML='<h2>بانتظار صاحب اللعبة</h2><p>انقطع اتصاله، وترجع اللعبة إذا فتحها.</p><div><button class="q" data-leave>خروج</button></div>';cur='';return}
-  const key=g.ph+g.k;if(key!==cur){cur=key;show=false;scrollTo(0,0)}
+  const key=g.ph+g.k;if(key!==cur){const was=cur;cur=key;if(g.ph==='end'&&was&&g.p.some(x=>x.i===my&&!x.x)){const w=iWon(g);tune(w);if(w)confetti(g.win==='m'?['#E23744','#FFC93C','#8B6BE8','#FFFFFF']:['#1FA97A','#FFC93C','#FF7A2F','#FFFFFF'])}else if(g.ph!=='end'){cancelAnimationFrame(fx);$('fx')?.remove()}show=false;scrollTo(0,0)}
   if(g.tm&&g.tm.s!==tmS){tmS=g.tm.s;dl=Date.now()+g.tm.left*1000}
   document.body.toggleAttribute('data-day',!['night','roles','lobby'].includes(g.ph)&&!(g.ph==='end'&&g.win==='m'));$('bite').style.display=document.body.hasAttribute('data-day')?'none':'';
   let t;try{t=view(g,G?sec(my):h.sec?.[my])}catch{return}
