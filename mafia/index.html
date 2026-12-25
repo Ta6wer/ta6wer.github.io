@@ -57,6 +57,7 @@ label{display:grid;gap:4px;font-weight:700}
 .set{display:grid;gap:4px}.set>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;padding-block:8px;border-bottom:2px solid var(--line)}
 .set button{min-height:44px;padding:6px 14px}.st{display:flex;align-items:center;gap:6px}.st button{width:46px;padding:0;font-size:22px}.st output{min-width:5.4em;text-align:center;font-weight:700}
 .clk{font:400 92px/1 Rakkas,serif;font-variant-numeric:tabular-nums}
+.res{font:400 34px/1.3 Rakkas,serif;background:var(--card);border-radius:14px;padding:12px 16px;overflow-wrap:anywhere}
 .role{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:8px;justify-items:center;text-align:center;width:100%;color:var(--ink)}
 .role svg{width:112px;height:112px}
 .bar{display:grid;grid-template-columns:6.5em 1fr 1.6em;gap:10px;align-items:center;padding-block:6px}.bar i{height:22px;border-radius:6px;background:var(--red)}
@@ -79,7 +80,7 @@ const ART={m:'<path d="M14 46h72l-10-8-4-24q-22-8-44 0l-4 24z" fill="#130A33"/><
 d:'<rect x="14" y="30" width="72" height="54" rx="9" fill="#F6F1E7"/><path d="M36 30v-8q0-6 6-6h16q6 0 6 6v8" fill="none" stroke="#B9572F" stroke-width="7"/><path d="M44 40h12v11h11v12H56v11H44V63H33V51h11z" fill="#E23744"/>',
 i:'<path d="M60 60l24 26" stroke="#B9572F" stroke-width="13" stroke-linecap="round"/><circle cx="42" cy="42" r="28" fill="#BFE6F5" stroke="#F6E7C8" stroke-width="8"/><path d="M28 40q4-13 16-14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
 c:'<path d="M22 90V40q0-28 28-28t28 28v50z" fill="#F6F1E7"/><path d="M34 42q16-10 32 0v14q-4 16-16 17-12-1-16-17z" fill="#D99A6C"/><path d="M26 30q24-12 48 0v7q-24-12-48 0z" fill="#130A33"/><path d="M39 51h6M55 51h6" stroke="#130A33" stroke-width="4"/><path d="M41 62q9 6 18 0" fill="none" stroke="#130A33" stroke-width="3"/>'};
-const LIM=24,CFG={maf:1,doc:1,det:1,calm:true,rev:true,openV:false,tie:'rev',tT:180,tV:30,tD:30};
+const LIM=24,CFG={maf:1,doc:1,det:1,day1:false,rev:true,openV:false,tie:'rev',tT:180,tV:30,tD:30};
 const TIE={rev:'يبررون ونعيد التصويت بينهم',none:'محد يطلع',rand:'قرعة بينهم'},TIES=Object.keys(TIE);
 const my=get('id',null)||Math.random().toString(36).slice(2,8);put('id',my);
 let me={n:get('nm',''),in:false},G=null,room=null,A={k:-1},show=false,tmS='',dl=0,T0=0,cur='',ac=null,quit=0,kOpen=false,kSure='';
@@ -146,7 +147,7 @@ const night=()=>go('night',{nt:G.nt+1,res:null}),talk=()=>go('talk'),vote=(rd,ca
 function next(){
   const c=G.cf,V=x=>G.acts[x.i]?.v;
   switch(G.ph){
-    case'roles':return c.calm?(G.nt=0,talk()):night();
+    case'roles':return c.day1?(G.nt=0,talk()):night();
     case'night':{
       const hit=rnd(tally(alive().filter(x=>x.r==='m'&&V(x)).map(V))[1]||[])||null,no=Object.fromEntries(alive().filter(x=>x.r==='d'&&V(x)).map(x=>[x.i,V(x)]));
       alive().forEach(x=>{if(x.r==='c'&&V(x)&&P(V(x)).r==='m')x.sus++});
@@ -190,8 +191,8 @@ function pub(){ // ما يراه الجميع
   return o;
 }
 function sec(i){ // سر كل لاعب
-  const x=P(i);if(!x||!x.r)return null;const s={r:x.r};
-  if(x.r==='m'){const m=G.p.filter(y=>y.r==='m'&&y.i!==i);if(m.length){s.m=m.map(y=>y.i);if(G.ph==='night'){s.need=m.filter(y=>y.a).length;const o=G.acts[i];if(o?.ok)s.md=o.v}if(G.ph==='night')s.mv=m.filter(y=>G.acts[y.i]).map(y=>[y.i,G.acts[y.i].v])}}
+  const x=P(i);if(!x||!x.r)return null;const s={r:x.r};if(G.acts[i]?.ok)s.o=G.acts[i].v;
+  if(x.r==='m'){const m=G.p.filter(y=>y.r==='m'&&y.i!==i);if(m.length){s.m=m.map(y=>y.i);if(G.ph==='night'){s.need=m.filter(y=>y.a).length;s.mv=m.filter(y=>G.acts[y.i]).map(y=>[y.i,G.acts[y.i].v])}}}
   if(x.r==='d')s.no=G.no?.[i];if(x.r==='i')s.res=G.res?.[i];return s;
 }
 const left=()=>G.tm?G.tm.run?Math.max(0,Math.ceil((G.tm.end-Date.now())/1000)):G.tm.left:0;
@@ -216,23 +217,23 @@ const iWon=g=>{const x=g.p.find(y=>y.i===my);return !!x&&!x.x&&!!x.r&&(x.r==='m'
 const secs=n=>n?(n>=60&&n%60===0?cnt(n/60,'دقيقة','دقيقتين','دقائق'):cnt(n,'ثانية','ثانيتين','ثوانٍ')):'بدون';
 function view(g,s){
   if(['night','vote'].includes(g.ph)&&A.k===g.k&&g.p.some(x=>x.i===A.v&&!x.a))A={k:-1}; // اختياره طلع من اللعبة
-  const N=i=>esc(g.p.find(x=>x.i===i)?.n),mine=g.p.find(x=>x.i===my),live=!!mine?.a,sel=s?.md||(A.k===g.k?A.v:null),agree=!s?.need||(s.mv||[]).filter(x=>x[1]===sel).length===s.need,done=!!s?.md||(A.k===g.k&&A.ok&&!s?.need),H=!!G;
+  const N=i=>esc(g.p.find(x=>x.i===i)?.n),mine=g.p.find(x=>x.i===my),live=!!mine?.a,sel=s?.o||(A.k===g.k?A.v:null),agree=!s?.need||(s.mv||[]).filter(x=>x[1]===sel).length===s.need,done=!!s?.o||(A.k===g.k&&A.ok&&!s?.need),H=!!G;
   const wait=()=>g.wait?.length?`<p>بانتظار: ${g.wait.map(N).join('، ')}</p>`:'';
   const pick=(l,txt,can=true)=>`<div class="pick">${l.map(i=>`<button data-v="${esc(i)}" aria-pressed="${sel===i}">${i==='-'?'ما أصوّت':N(i)}</button>`).join('')}</div><button data-ok ${sel&&can?'':'disabled'}>${txt}</button>`;
   const clk=g.tm?`<div class="clk" id="clk" role="timer"></div>`:'',card=(r,x='')=>`<div class="role"><svg viewBox="0 0 100 100" aria-hidden="true">${ART[r]}</svg><h2>${R[r][0]}</h2><p>${R[r][1]}</p>${x}</div>`;
-  const res=s?.res?`<p><b>${N(s.res.i)} ${s.res.m?'مافيا':'مو مافيا'}</b></p>`:'',mates=s?.m?`<p>معك في المافيا: <b>${s.m.map(N).join('، ')}</b></p>`:'';
+  const res=s?.res?`<p class="res">${N(s.res.i)}: ${s.res.m?'مافيا':'بريء، مو مافيا'}</p>`:'',mates=s?.m?`<p>معك في المافيا: <b>${s.m.map(N).join('، ')}</b></p>`:'';
   const died=i=>{const x=g.p.find(y=>y.i===i);return x?.r?`<p>كان دوره: <b>${R[x.r][0]}</b></p>`:''};
   const roster=()=>`<ul class="list">${g.p.map(x=>`<li><span class="${x.a?'':'dead'}">${esc(x.n)}</span>${x.a?'':`<span>${x.r?R[x.r][0]:'طلع'}</span>`}</li>`).join('')}</ul>`;
   const kicked=mine?.x?'<p><b>أخرجك صاحب اللعبة من هذي الجولة.</b> تقدر تدخل الجولة الجاية.</p>':'';let h='',nx='كمّل';
   if(g.ph==='lobby'){const c=g.cf,np=g.p.length,z=np>3?fit(c,np):{maf:c.maf,doc:+c.doc,det:+c.det},st=(k,t,v)=>`<div><span>${t}</span>${H?`<span class="st"><button class="q" data-st="${k},-1" aria-label="أنقص ${t}">−</button><output>${v}</output><button class="q" data-st="${k},1" aria-label="زد ${t}">+</button></span>`:`<b>${v}</b>`}</div>`,
       tg=(k,t,y='نعم',n='لا')=>`<div><span>${t}</span>${H?`<button class="q" data-tg="${k}">${c[k]?y:n}</button>`:`<b>${c[k]?y:n}</b>`}</div>`;
     h=`<h2>${mine?'غرفة الانتظار':'ما أنت في هذي اللعبة'}</h2>${H?$('qrT').innerHTML:'<p>بانتظار صاحب اللعبة يبدأ. هذي القوانين اللي ضبطها:</p>'}<div><b>اللاعبون: ${g.p.length}</b><ul class="list">${g.p.map(x=>`<li><span>${esc(x.n)}</span>${H&&x.i!==my?`<button class="q" data-kick="${esc(x.i)}">إخراج</button>`:''}</li>`).join('')}</ul></div>
-      <div class="set">${st('maf','عدد المافيا',z.maf)}${st('doc','عدد الدكاترة',z.doc||'بدون')}${st('det','عدد الشياب',z.det||'بدون')}<div><span>عدد المواطنين</span><b>${np>3?np-z.maf-z.doc-z.det:'حسب العدد'}</b></div><div><span>إذا تعادلت الأصوات</span>${H?`<button class="q" data-tie>${TIE[c.tie]}</button>`:`<b>${TIE[c.tie]}</b>`}</div>${st('tT','وقت النقاش',secs(c.tT))}${st('tV','وقت التصويت',secs(c.tV))}${st('tD','وقت التبرير',secs(c.tD))}${tg('openV','التصويت','مكشوف: يبان مين صوّت على مين','سري')}${tg('rev','ينكشف دور اللي يطلع')}${tg('calm','نبدأ بالنهار بدون قتل')}</div>`;
+      <div class="set">${st('maf','عدد المافيا',z.maf)}${st('doc','عدد الدكاترة',z.doc||'بدون')}${st('det','عدد الشياب',z.det||'بدون')}<div><span>عدد المواطنين</span><b>${np>3?np-z.maf-z.doc-z.det:'حسب العدد'}</b></div><div><span>إذا تعادلت الأصوات</span>${H?`<button class="q" data-tie>${TIE[c.tie]}</button>`:`<b>${TIE[c.tie]}</b>`}</div>${st('tT','وقت النقاش',secs(c.tT))}${st('tV','وقت التصويت',secs(c.tV))}${st('tD','وقت التبرير',secs(c.tD))}${tg('openV','التصويت','مكشوف: يبان مين صوّت على مين','سري')}${tg('rev','ينكشف دور اللي يطلع')}${tg('day1','نبدأ بالنهار بدون قتل')}</div>`;
     nx=g.p.length<4?'تحتاجون 4 لاعبين على الأقل':'ابدأ اللعبة'}
   else if(g.ph==='roles'){h=`<h2>دورك السري</h2><p>خبّ شاشتك عن اللي جنبك.</p>${!s?'<p>بدأت اللعبة بدونك. تدخل الجولة الجاية.</p>':show?card(s.r,mates)+(done?wait():'<button data-y>عرفت دوري</button>'):'<button data-show>اضغط وشوف دورك</button>'}`}
   else if(g.ph==='night'){h=`<h2>الليلة ${g.nt}</h2>`;
     if(!live)h+='<p>المدينة نايمة. تابع بصمت ولا تلمّح لأحد.</p>'+wait();
-    else if(done)h+=`<p>تم اختيارك: <b>${N(sel)}</b></p>${s.r==='i'?res:''}${wait()}`;
+    else if(done)h+=(s.r==='i'?(s.o&&res?'<p>جواب سؤالك الليلة:</p>'+res:'<p>لحظة، يوصلك الجواب.</p>'):`<p>تم اختيارك: <b>${N(sel)}</b></p>`)+wait();
     else{const l=g.p.filter(x=>x.a&&(s.r==='d'?x.i!==s.no:s.r==='m'?!s.m?.includes(x.i)&&x.i!==my:x.i!==my)).map(x=>x.i);
       h+=`<p>${{m:'مين ضحيتكم الليلة؟',d:'مين تحمي الليلة؟'+(s.no?` حميت ${N(s.no)} الليلة الماضية، فما تقدر تكرره.`:''),i:'عن مين تسأل الليلة؟',c:'مين تشك فيه؟ شكك سري وينحسب لك في النهاية.'}[s.r]}</p>${mates}${s.mv?.length?`<p>${s.mv.map(([a,b])=>'اختيار '+N(a)+': '+N(b)).join('، ')}</p>`:''}${s.need?'<p>اتفقوا على نفس الشخص، وتأكيد واحد منكم يكفي.</p>':''}${pick(l,'أكّد',agree)}`}
     nx='أنهِ الليل بدون انتظار'}
