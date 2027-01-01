@@ -70,7 +70,7 @@ label{display:grid;gap:4px;font-weight:700}
 </main>
 <script src="../lib/mqtt.min.js"></script>
 <script src="../lib/qrcode.js"></script>
-<script src="../lib/net.js?v=f6025bcd" data-game="mafia"></script>
+<script src="../lib/net.js?v=bad2e940" data-game="mafia"></script>
 <script id="game" type="text/plain">
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -133,13 +133,15 @@ function ok(x,v){
   if(G.ph==='vote')return v==='-'||(v!==x.i&&G.cand.includes(v));
   const t=P(v);return !!t&&t.a&&(x.r==='d'?v!==G.no?.[x.i]:x.r==='m'?t.r!=='m':v!==x.i);
 }
+// آخر واحد يأكد ما يقفل الليل فورًا: 8 ثوانٍ للكل عشان الشايب يقرأ جوابه
+const settle=()=>{if(G.ph!=='night')return next();if(!G.tm)setT(8);out()};
 function recv(id,a){
   if(!a||a.k!==G.k)return;const x=who().find(y=>y.i===id),o=G.acts[id];if(!x||(o&&(o.ok||(o.v===a.v&&!a.ok)))||!ok(x,a.v))return;
   const team=G.ph==='night'&&x.r==='m'?alive().filter(y=>y.r==='m'):null;
   if(team&&a.ok){if(team.every(y=>y.i===id||G.acts[y.i]?.v===a.v))team.forEach(y=>G.acts[y.i]={v:a.v,ok:true});else G.acts[id]={v:a.v,ok:false}}
   else G.acts[id]={v:a.v,ok:!!a.ok};
   if(G.ph==='night'&&a.ok&&x.r==='i')G.res={...G.res,[id]:{i:a.v,m:P(a.v).r==='m'}};
-  if(who().every(y=>G.acts[y.i]?.ok))next();else out();
+  if(who().every(y=>G.acts[y.i]?.ok))settle();else out();
 }
 const tally=ids=>{const c={};ids.forEach(v=>c[v]=(c[v]||0)+1);const m=Math.max(0,...Object.values(c));return [c,Object.keys(c).filter(v=>c[v]===m)]};
 const win=()=>{const m=alive().filter(x=>x.r==='m').length;return !m?'c':m*2>=alive().length?'m':null};
@@ -181,7 +183,7 @@ function boot(i){ // إخراج لاعب أثناء الجولة
   delete G.acts[i];for(const k in G.acts)if(G.acts[k].v===i)delete G.acts[k];
   if(G.cand)G.cand=G.cand.filter(y=>y!==i);
   if(G.ph==='vote'&&G.cand.length<2&&G.rd===2)return gone(null,why);
-  if(who().length&&who().every(y=>G.acts[y.i]?.ok))next();else out()
+  if(who().length&&who().every(y=>G.acts[y.i]?.ok))settle();else{if(G.ph==='night')G.tm=null;out()}
 }
 function pub(){ // ما يراه الجميع
   const o={ph:G.ph,k:G.k,nt:G.nt,p:G.p.map(x=>({i:x.i,n:x.n,a:x.a?1:0,...(x.x?{x:1}:{}),...(G.ph==='end'||(!x.a&&G.cf.rev)?{r:x.r}:{}),...(G.ph==='end'?{u:x.sus}:{})}))};
@@ -237,7 +239,7 @@ function view(g,s){
     else if(done)h+=(s.r==='i'?(s.o&&res?'<p>جواب سؤالك الليلة:</p>'+res:'<p>لحظة، يوصلك الجواب.</p>'):`<p>تم اختيارك: <b>${N(sel)}</b></p>`)+wait();
     else{const l=g.p.filter(x=>x.a&&(s.r==='d'?x.i!==s.no:s.r==='m'?!s.m?.includes(x.i)&&x.i!==my:x.i!==my)).map(x=>x.i);
       h+=`<p>${{m:'مين ضحيتكم الليلة؟',d:'مين تحمي الليلة؟'+(s.no?` حميت ${N(s.no)} الليلة الماضية، فما تقدر تكرره.`:''),i:'عن مين تسأل الليلة؟',c:'مين تشك فيه؟ شكك سري وينحسب لك في النهاية.'}[s.r]}</p>${mates}${s.mv?.length?`<p>${s.mv.map(([a,b])=>'اختيار '+N(a)+': '+N(b)).join('، ')}</p>`:''}${s.need?'<p>اتفقوا على نفس الشخص، وتأكيد واحد منكم يكفي.</p>':''}${pick(l,'أكّد',agree)}`}
-    nx='أنهِ الليل بدون انتظار'}
+    if(g.tm)h+=`<div><p>خلّص الكل. الصباح بعد:</p>${clk}</div>`;nx=g.tm?'للصباح الآن':'أنهِ الليل بدون انتظار'}
   else if(g.ph==='dawn'){h=`<h2>${g.gone?N(g.gone)+' طلع من اللعبة':'محد طلع الليلة'}</h2><p>${g.gone?'أصبحت المدينة وهو ضحية المافيا.':g.saved?'المافيا ضربت، بس الدكتور أنقذ الضحية.':'مرّت الليلة بسلام.'}</p>${died(g.gone)}${roster()}`;nx='كمّل'}
   else if(g.ph==='talk'){h=`<h2>وقت النقاش</h2>${clk}<p>تكلموا، اتهموا، ودافعوا. بعدها التصويت.</p>${roster()}`;nx='للتصويت'}
   else if(g.ph==='vote'){h=`<h2>${g.rd===2?'إعادة التصويت':'مين المافيا؟'}</h2>${clk}`;
